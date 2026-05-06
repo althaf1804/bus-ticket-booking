@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS TRAVEL – Smart Bus Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a12;--surface:#0d1321;--surface2:#121c2e;--surface3:#1a2540;
+  --accent:#ff5c00;--accent2:#ff7a33;--accent3:#ff3d00;
+  --gold:#f5c842;--teal:#00d4aa;--purple:#7c3aed;--pink:#ec4899;--blue:#3b82f6;
+  --text:#f0f4ff;--muted:#5a6a85;--border:#1e2d45;
+  --success:#10b981;--danger:#ef4444;--warn:#f59e0b;
+  --glow:rgba(255,92,0,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* GRID BG */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,92,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,92,0,.04) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 15% 10%,rgba(255,92,0,.12) 0%,transparent 55%),
+  radial-gradient(ellipse 50% 40% at 85% 90%,rgba(0,212,170,.07) 0%,transparent 55%);
+  pointer-events:none;z-index:0
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:300;background:rgba(6,10,18,.88);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,92,0,.12);padding:0 2rem}
+.header-inner{max-width:1260px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.logo-mark{width:36px;height:36px;background:var(--accent);border-radius:7px;display:grid;place-items:center;font-size:18px;box-shadow:0 0 20px rgba(255,92,0,.4)}
+.logo-text{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:1px}
+.logo-text span{color:var(--accent)}
+.logo-tagline{font-size:.55rem;letter-spacing:4px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-top:-3px}
+nav{display:flex;gap:1.4rem;align-items:center}
+nav a{font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;letter-spacing:.5px;transition:color .2s;cursor:pointer;position:relative}
+nav a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1.5px;background:var(--accent);transition:width .2s}
+nav a:hover{color:var(--text)}
+nav a:hover::after,nav a.active::after{width:100%}
+nav a.active{color:var(--text)}
+.nav-right{display:flex;gap:.5rem;align-items:center}
+.badge-pill{background:var(--accent);color:#fff;font-size:.55rem;font-weight:800;padding:.1rem .4rem;border-radius:20px;margin-left:.25rem;vertical-align:top}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:7px;padding:.4rem .9rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:.45rem 1.1rem;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;letter-spacing:.3px;box-shadow:0 4px 15px rgba(255,92,0,.3)}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,92,0,.4)}
+
+/* USER AVATAR */
+.user-menu{position:relative}
+.u-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));border:2px solid rgba(255,92,0,.4);display:grid;place-items:center;font-weight:700;font-size:.8rem;cursor:pointer;transition:all .2s}
+.u-avatar:hover{border-color:var(--accent);transform:scale(1.08)}
+.u-dropdown{position:absolute;right:0;top:calc(100%+10px);background:var(--surface);border:1px solid var(--border);border-radius:14px;width:210px;padding:.5rem;z-index:400;display:none;box-shadow:0 25px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,92,0,.05)}
+.u-dropdown.open{display:block;animation:fadeDown .2s ease}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.ud-head{padding:.7rem .9rem .6rem;border-bottom:1px solid var(--border);margin-bottom:.3rem}
+.ud-name{font-weight:700;font-size:.88rem}
+.ud-email{font-size:.7rem;color:var(--muted);margin-top:.15rem}
+.ud-points{font-size:.68rem;color:var(--teal);margin-top:.2rem;font-weight:600}
+.ud-item{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;border-radius:8px;font-size:.8rem;cursor:pointer;transition:background .15s;color:var(--muted)}
+.ud-item:hover{background:var(--surface2);color:var(--text)}
+.ud-item.red{color:var(--danger)}
+.ud-item.red:hover{background:rgba(239,68,68,.06)}
+
+/* CONTAINER */
+.wrap{max-width:1260px;margin:0 auto;padding:0 2rem;position:relative;z-index:1}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:600;display:none;place-items:center;padding:1rem}
+.overlay.open{display:grid}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;width:100%;max-width:460px;padding:2.4rem;position:relative;animation:modalIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes modalIn{from{transform:scale(.88) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.m-close{position:absolute;top:1rem;right:1rem;background:var(--surface2);border:none;color:var(--muted);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.9rem;display:grid;place-items:center;transition:all .2s}
+.m-close:hover{background:var(--danger);color:#fff}
+.m-brand{text-align:center;margin-bottom:1.8rem}
+.m-brand-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,92,0,.08);border:1px solid rgba(255,92,0,.2);border-radius:50px;padding:.5rem 1.2rem}
+.m-brand-badge span:first-child{font-size:1.1rem}
+.m-brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:1px}
+.m-brand-name em{color:var(--accent);font-style:normal}
+.m-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;text-align:center;margin-bottom:.3rem}
+.m-sub{color:var(--muted);font-size:.82rem;text-align:center;margin-bottom:1.5rem}
+.auth-switch-bar{display:flex;background:var(--surface2);border-radius:10px;padding:.3rem;gap:.3rem;margin-bottom:1.6rem;border:1px solid var(--border)}
+.sw-tab{flex:1;padding:.52rem;border-radius:8px;border:none;background:transparent;color:var(--muted);font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit;transition:all .2s}
+.sw-tab.on{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(255,92,0,.3)}
+.f-label{display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:.4rem}
+.f-input{width:100%;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:9px;padding:.78rem 1rem;font-size:.88rem;font-family:inherit;outline:none;transition:border .2s}
+.f-input:focus{border-color:var(--accent)}
+.f-group{margin-bottom:.95rem}
+.pw-wrap{position:relative}
+.pw-wrap .f-input{padding-right:2.8rem}
+.pw-eye{position:absolute;right:.85rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:.9rem;padding:0;line-height:1}
+.btn-full{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:.88rem;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.4px;transition:all .2s;margin-top:.5rem;box-shadow:0 6px 20px rgba(255,92,0,.3)}
+.btn-full:hover{background:var(--accent2);box-shadow:0 8px 28px rgba(255,92,0,.45);transform:translateY(-1px)}
+.divider-or{display:flex;align-items:center;gap:.8rem;margin:.9rem 0;color:var(--muted);font-size:.72rem;letter-spacing:1px;text-transform:uppercase}
+.divider-or::before,.divider-or::after{content:'';flex:1;border-top:1px solid var(--border)}
+.social-row{display:flex;gap:.5rem}
+.btn-social{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:.65rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.btn-social:hover{border-color:var(--accent);background:rgba(255,92,0,.04)}
+.switch-txt{text-align:center;margin-top:1rem;font-size:.8rem;color:var(--muted)}
+.switch-txt a{color:var(--accent);cursor:pointer;font-weight:700}
+.err-box{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:var(--danger);border-radius:8px;padding:.6rem .9rem;font-size:.78rem;margin-bottom:.9rem;display:none}
+.forgot-a{font-size:.72rem;color:var(--accent);cursor:pointer;float:right;margin-top:-.3rem;margin-bottom:.6rem}
+.strength-bar{height:3px;border-radius:3px;background:var(--border);margin-top:.4rem;overflow:hidden}
+.strength-fill{height:100%;border-radius:3px;transition:all .3s;width:0}
+
+/* HERO */
+.hero{padding:4rem 0 2rem;position:relative;overflow:hidden}
+.hero-float{position:absolute;right:-60px;top:50%;transform:translateY(-50%);width:380px;opacity:.05;font-family:'Syne',sans-serif;font-size:14rem;font-weight:800;color:var(--accent);pointer-events:none;user-select:none;line-height:1}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);color:var(--teal);font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:.35rem .9rem;border-radius:50px;margin-bottom:1.2rem}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(2.8rem,7vw,5.2rem);font-weight:800;line-height:.95;letter-spacing:-1px;margin-bottom:1rem}
+.hero h1 em{color:var(--accent);font-style:normal;position:relative}
+.hero h1 em::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:3px;background:var(--accent);border-radius:2px;opacity:.4}
+.hero-sub{color:var(--muted);font-size:1.05rem;max-width:480px;line-height:1.65;font-weight:400;margin-bottom:2rem}
+.hero-cta{display:flex;gap:.8rem;flex-wrap:wrap}
+.hero-stats{display:flex;gap:2.5rem;margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border)}
+.hstat-val{font-family:'Space Mono',monospace;font-size:1.6rem;color:var(--accent);font-weight:700}
+.hstat-lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:.2rem}
+
+/* SEARCH CARD */
+.search-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem;margin:2rem 0;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,92,0,.04)}
+.trip-toggle{display:flex;gap:.5rem;margin-bottom:1.8rem}
+.trip-btn{padding:.4rem 1rem;border-radius:50px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;letter-spacing:.3px}
+.trip-btn.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 14px rgba(255,92,0,.3)}
+.s-grid{display:grid;grid-template-columns:1fr auto 1fr 1fr 160px;gap:.8rem;align-items:end}
+.s-field label{display:block;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:.4rem}
+.s-field select,.s-field input{width:100%;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:10px;padding:.78rem 1rem;font-size:.88rem;font-family:inherit;outline:none;transition:all .2s;cursor:pointer}
+.s-field select:focus,.s-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,92,0,.08)}
+.s-field select option{background:var(--surface2)}
+.swap-box{display:flex;align-items:flex-end;padding-bottom:2px}
+.swap-btn{width:38px;height:38px;background:rgba(255,92,0,.1);border:1.5px solid rgba(255,92,0,.25);border-radius:50%;color:var(--accent);display:grid;place-items:center;cursor:pointer;font-size:1rem;transition:all .25s;flex-shrink:0}
+.swap-btn:hover{background:var(--accent);color:#fff;transform:rotate(180deg)}
+.btn-search-big{background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border:none;border-radius:10px;padding:.8rem 1.4rem;font-size:.9rem;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;white-space:nowrap;transition:all .25s;letter-spacing:.5px;box-shadow:0 8px 25px rgba(255,92,0,.35);width:100%}
+.btn-search-big:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(255,92,0,.5)}
+.search-footer{display:flex;gap:0;border-top:1px solid var(--border);padding-top:1.4rem;margin-top:1.4rem}
+.sf-item{flex:1;text-align:center;border-right:1px solid var(--border)}
+.sf-item:last-child{border-right:none}
+.sf-val{font-family:'Space Mono',monospace;font-size:1.3rem;color:var(--accent);font-weight:700}
+.sf-lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:.2rem}
+
+/* OFFERS MARQUEE */
+.offers-strip{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden;margin-bottom:3rem;display:flex;align-items:stretch}
+.strip-label{background:var(--accent);padding:.7rem 1.2rem;display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.strip-scroll{overflow:hidden;flex:1;position:relative}
+.strip-inner{display:flex;gap:2rem;padding:.7rem 1.5rem;animation:marquee 22s linear infinite;white-space:nowrap;width:max-content}
+.strip-inner:hover{animation-play-state:paused}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.offer-chip{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--muted);cursor:pointer}
+.offer-chip strong{font-family:'Space Mono',monospace;font-size:.72rem;background:rgba(255,92,0,.1);color:var(--accent);border:1px dashed rgba(255,92,0,.3);padding:.12rem .45rem;border-radius:4px}
+.offer-chip:hover strong{background:rgba(255,92,0,.2)}
+
+/* SECTIONS */
+.sec-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.2rem}
+.sec-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;letter-spacing:-.5px}
+.sec-title em{color:var(--accent);font-style:normal}
+.sec-sub{color:var(--muted);font-size:.82rem;margin-top:.2rem}
+.sec-link{font-size:.78rem;color:var(--accent);cursor:pointer;font-weight:600;text-decoration:none}
+
+/* ROUTE CARDS */
+.routes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:3rem}
+.r-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.5rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;group:true}
+.r-card-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,92,0,.08),transparent 70%);opacity:0;transition:opacity .3s}
+.r-card:hover .r-card-glow{opacity:1}
+.r-card:hover{border-color:rgba(255,92,0,.3);transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.r-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+.r-route{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;display:flex;align-items:center;gap:.5rem}
+.r-arrow{color:var(--accent);font-size:.85rem}
+.r-price{font-family:'Space Mono',monospace;font-size:1.1rem;color:var(--gold);font-weight:700}
+.r-meta{display:flex;gap:.8rem;font-size:.72rem;color:var(--muted)}
+.r-badge{display:inline-block;font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:.15rem .55rem;border-radius:4px;margin-top:.7rem}
+.r-badge.hot{background:rgba(255,92,0,.12);color:var(--accent);border:1px solid rgba(255,92,0,.2)}
+.r-badge.new{background:rgba(0,212,170,.1);color:var(--teal);border:1px solid rgba(0,212,170,.2)}
+.r-badge.fast{background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2)}
+.r-book-hint{position:absolute;right:1rem;bottom:1rem;font-size:.65rem;color:var(--muted);opacity:0;transition:opacity .2s}
+.r-card:hover .r-book-hint{opacity:1}
+
+/* BUS RESULTS */
+#results-section,.#seat-section,#passenger-section,#payment-section,#confirm-section,#dashboard-section{display:none}
+.results-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:.8rem}
+.results-title-row{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800}
+.results-meta{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+.filter-row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.fc{padding:.3rem .75rem;border-radius:50px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;letter-spacing:.3px}
+.fc.on{border-color:var(--accent);color:var(--accent);background:rgba(255,92,0,.07)}
+.sort-sel{background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:50px;padding:.3rem .8rem;font-size:.72rem;font-family:inherit;outline:none;cursor:pointer}
+.bus-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.4rem 1.8rem;margin-bottom:.9rem;transition:all .25s;cursor:pointer;position:relative;overflow:hidden}
+.bus-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:0;transition:opacity .2s}
+.bus-card:hover{border-color:rgba(255,92,0,.3);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.bus-card:hover::before{opacity:1}
+.bus-row{display:grid;grid-template-columns:1.6fr 2.2fr 1fr 1fr auto;gap:1.2rem;align-items:center}
+.bus-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem}
+.bus-type{font-size:.7rem;color:var(--muted);margin-top:.12rem;display:flex;align-items:center;gap:.3rem}
+.bus-type-badge{background:rgba(124,58,237,.12);color:var(--purple);border:1px solid rgba(124,58,237,.2);font-size:.58rem;font-weight:700;padding:.1rem .35rem;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
+.t-row{display:flex;align-items:center;gap:.8rem}
+.t-big{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700}
+.t-mid{flex:1;border-top:1.5px dashed var(--border);position:relative;text-align:center}
+.t-dur{font-size:.68rem;color:var(--muted);background:var(--surface);padding:0 .3rem}
+.t-stops{font-size:.58rem;color:var(--muted);background:var(--surface2);padding:.1rem .4rem;border-radius:4px;border:1px solid var(--border)}
+.seats-tag{font-size:.7rem;font-weight:700;padding:.25rem .65rem;border-radius:5px;display:inline-flex;align-items:center;gap:.3rem}
+.st-many{background:rgba(16,185,129,.1);color:var(--success)}
+.st-few{background:rgba(245,158,11,.1);color:var(--warn)}
+.st-full{background:rgba(239,68,68,.1);color:var(--danger)}
+.fare-now{font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;color:var(--gold)}
+.fare-old{font-size:.7rem;color:var(--muted);text-decoration:line-through}
+.fare-save{font-size:.62rem;color:var(--success);font-weight:700}
+.btn-book-now{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:.6rem 1.3rem;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;box-shadow:0 4px 14px rgba(255,92,0,.25)}
+.btn-book-now:hover{background:var(--accent2);box-shadow:0 6px 20px rgba(255,92,0,.4)}
+.bus-amenities{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.85rem;padding-top:.85rem;border-top:1px solid var(--border);align-items:center}
+.amen{font-size:.65rem;color:var(--muted);display:inline-flex;align-items:center;gap:.25rem;background:var(--surface2);border:1px solid var(--border);padding:.18rem .55rem;border-radius:4px}
+.amen.hi{color:var(--teal);border-color:rgba(0,212,170,.2);background:rgba(0,212,170,.05)}
+.bus-rating{margin-left:auto;font-size:.72rem;color:var(--gold);font-weight:700;display:flex;align-items:center;gap:.2rem}
+.live-badge{display:inline-flex;align-items:center;gap:.3rem;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:var(--success);font-size:.6rem;font-weight:700;padding:.15rem .5rem;border-radius:50px;letter-spacing:.5px}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--success);animation:pulse 2s infinite}
+
+/* SEAT MAP */
+#seat-section{display:none}
+.seat-wrap{display:grid;grid-template-columns:1fr 360px;gap:2rem}
+.seat-map-box{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.8rem}
+.seat-legend{display:flex;gap:1.2rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--muted)}
+.leg-dot{width:16px;height:16px;border-radius:4px}
+.d-avail{background:var(--surface2);border:1.5px solid var(--muted)}
+.d-sel{background:var(--accent)}
+.d-bkd{background:#1a2540;border:1.5px solid #253352}
+.d-ladies{border:1.5px solid var(--pink);background:rgba(236,72,153,.12)}
+.d-exit{background:rgba(245,200,66,.1);border:1.5px solid rgba(245,200,66,.2)}
+.s-floor{font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+.s-floor::after{content:'';flex:1;border-top:1px dashed var(--border)}
+.seat-grid{display:flex;flex-direction:column;gap:.45rem}
+.s-row{display:flex;gap:.45rem;justify-content:center;align-items:center}
+.s-aisle{width:20px}
+.seat{width:46px;height:46px;border-radius:8px;border:1.5px solid var(--muted);background:var(--surface2);display:grid;place-items:center;cursor:pointer;font-size:.68rem;font-weight:700;color:var(--muted);transition:all .18s;user-select:none;position:relative}
+.seat:hover:not(.bkd){border-color:var(--accent);color:var(--accent);transform:scale(1.1);z-index:2}
+.seat.sel{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.1)}
+.seat.bkd{background:#111c2e;border-color:#1a2540;color:#253352;cursor:not-allowed}
+.seat.ladies{border-color:var(--pink);color:var(--pink)}
+.seat.exit{border-color:rgba(245,200,66,.4);color:var(--gold)}
+.seat-tooltip{position:absolute;bottom:calc(100%+8px);left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.35rem .6rem;font-size:.6rem;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:10}
+.seat:hover .seat-tooltip{opacity:1}
+
+/* BOOKING SUMMARY */
+.bk-summary{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.5rem;position:sticky;top:74px}
+.bk-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:1.1rem;letter-spacing:-.3px}
+.bk-row{display:flex;justify-content:space-between;padding:.48rem 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.bk-row:last-of-type{border-bottom:none}
+.bk-lbl{color:var(--muted)}
+.bk-val{font-weight:600}
+.sel-seats-box{min-height:42px;background:var(--surface2);border-radius:9px;padding:.6rem .8rem;margin:.8rem 0;font-size:.8rem;color:var(--muted);border:1px solid var(--border)}
+.sc{display:inline-block;background:var(--accent);color:#fff;border-radius:5px;padding:.12rem .45rem;font-size:.72rem;font-weight:700;margin:.1rem}
+.bk-total{display:flex;justify-content:space-between;margin-top:.9rem;padding-top:.9rem;border-top:2px solid var(--accent)}
+.bk-total-lbl{font-weight:700;font-size:.88rem}
+.bk-total-val{font-family:'Space Mono',monospace;font-size:1.4rem;color:var(--gold);font-weight:700}
+.promo-wrap{margin-top:.8rem}
+.promo-lbl{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:.35rem}
+.promo-row{display:flex;gap:.4rem}
+.promo-inp{flex:1;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:8px;padding:.52rem .8rem;font-size:.8rem;font-family:inherit;outline:none;transition:border .2s}
+.promo-inp:focus{border-color:var(--accent)}
+.btn-apply{background:transparent;border:1.5px solid var(--accent);color:var(--accent);border-radius:8px;padding:.52rem .9rem;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap}
+.btn-apply:hover{background:var(--accent);color:#fff}
+.promo-msg{font-size:.72rem;margin-top:.3rem;display:none}
+.promo-msg.ok{color:var(--success);display:block}
+.promo-msg.err{color:var(--danger);display:block}
+.btn-proceed{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border:none;border-radius:10px;padding:.9rem;font-weight:700;font-size:.9rem;cursor:pointer;font-family:'Syne',sans-serif;letter-spacing:.5px;margin-top:.9rem;transition:all .2s;box-shadow:0 6px 20px rgba(255,92,0,.3)}
+.btn-proceed:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,92,0,.45)}
+.btn-proceed:disabled{opacity:.35;cursor:not-allowed}
+
+/* PASSENGER */
+#passenger-section{display:none}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.ff{display:flex;flex-direction:column;gap:.38rem}
+.ff label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+.ff input,.ff select{background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:9px;padding:.75rem 1rem;font-size:.86rem;font-family:inherit;outline:none;transition:border .2s}
+.ff input:focus{border-color:var(--accent)}
+.ff select{cursor:pointer}
+.pax-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem}
+.pax-card-hd{font-size:.75rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+.pax-num{background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.65rem;font-weight:800;flex-shrink:0}
+
+/* PAYMENT */
+#payment-section{display:none}
+.pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.4rem}
+.pay-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1.1rem;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.pay-card.on{border-color:var(--accent);background:rgba(255,92,0,.04)}
+.pay-card:hover{border-color:rgba(255,92,0,.4)}
+.pay-card .tick{position:absolute;top:.5rem;right:.5rem;background:var(--accent);color:#fff;width:16px;height:16px;border-radius:50%;font-size:.55rem;display:none;place-items:center}
+.pay-card.on .tick{display:grid}
+.p-icon{font-size:1.6rem;margin-bottom:.3rem}
+.p-name{font-size:.75rem;font-weight:700}
+.pay-form{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.4rem}
+.card-2col{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:.9rem}
+.fare-box{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.4rem;height:fit-content;position:sticky;top:74px}
+
+/* RATING MODAL */
+.stars{display:flex;gap:.4rem;font-size:2rem;cursor:pointer;justify-content:center;margin:1rem 0}
+.star-btn{background:none;border:none;cursor:pointer;color:var(--border);font-size:2rem;transition:all .2s;padding:0}
+.star-btn.lit,.star-btn:hover~.star-btn{color:var(--gold)}
+.stars:hover .star-btn{color:var(--gold)}
+.stars .star-btn:hover~.star-btn{color:var(--border)}
+
+/* CONFIRM */
+#confirm-section{display:none;text-align:center}
+.confetti-ring{width:88px;height:88px;background:rgba(16,185,129,.1);border:2.5px solid var(--success);border-radius:50%;display:grid;place-items:center;font-size:2.4rem;margin:0 auto 1.5rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.ticket-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;max-width:520px;margin:0 auto;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.t-head{background:linear-gradient(135deg,var(--accent),var(--accent3));padding:1.3rem 1.9rem;display:flex;justify-content:space-between;align-items:center}
+.t-head-brand{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;letter-spacing:1px}
+.t-pnr{font-family:'Space Mono',monospace;font-size:.8rem;background:rgba(0,0,0,.2);padding:.3rem .7rem;border-radius:5px}
+.t-body{padding:1.6rem 1.9rem}
+.t-route{display:flex;align-items:center;gap:.7rem;font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;margin-bottom:1.2rem}
+.t-r{display:flex;justify-content:space-between;margin-bottom:.65rem;font-size:.83rem}
+.t-lbl{color:var(--muted)}
+.t-hr{border:none;border-top:1.5px dashed var(--border);margin:1rem 0}
+.t-foot{background:var(--surface2);padding:1rem 1.9rem;display:flex;justify-content:space-between;align-items:center}
+.bcode{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:3px;color:var(--muted)}
+.qr-placeholder{width:44px;height:44px;background:repeating-linear-gradient(45deg,var(--muted),var(--muted) 2px,transparent 2px,transparent 6px);border-radius:4px;opacity:.3}
+
+/* DASHBOARD */
+#dashboard-section{display:none}
+.dash-layout{display:grid;grid-template-columns:260px 1fr;gap:2rem;padding:2rem 0}
+.dash-side{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.4rem;height:fit-content}
+.da-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));border:3px solid rgba(255,92,0,.3);display:grid;place-items:center;font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin:0 auto 1rem}
+.da-name{font-family:'Syne',sans-serif;font-weight:800;text-align:center;font-size:1rem}
+.da-email{font-size:.72rem;color:var(--muted);text-align:center;margin-top:.15rem}
+.da-points{text-align:center;margin:.8rem 0;font-size:.72rem}
+.da-pts-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);color:var(--teal);padding:.3rem .8rem;border-radius:50px;font-weight:700}
+.da-sep{border:none;border-top:1px solid var(--border);margin:.8rem 0}
+.dm-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .9rem;border-radius:10px;cursor:pointer;font-size:.82rem;color:var(--muted);transition:all .15s;margin-bottom:.2rem}
+.dm-item:hover,.dm-item.dmon{background:rgba(255,92,0,.08);color:var(--text)}
+.dm-item.dmon{color:var(--accent)}
+.dm-count{margin-left:auto;background:var(--accent);color:#fff;font-size:.6rem;font-weight:700;padding:.1rem .4rem;border-radius:50px}
+.dash-main{}
+.d-stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.5rem}
+.dsc{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:1.2rem}
+.dsc-val{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent)}
+.dsc-lbl{font-size:.7rem;color:var(--muted);margin-top:.2rem;text-transform:uppercase;letter-spacing:1px}
+.bk-hist-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:.7rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.7rem;transition:border .2s}
+.bk-hist-card:hover{border-color:rgba(255,92,0,.25)}
+.bh-route{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem}
+.bh-meta{font-size:.72rem;color:var(--muted);margin-top:.2rem}
+.bh-status{font-size:.68rem;font-weight:800;padding:.2rem .6rem;border-radius:5px;text-transform:uppercase;letter-spacing:.5px}
+.s-conf{background:rgba(16,185,129,.1);color:var(--success)}
+.s-canc{background:rgba(239,68,68,.08);color:var(--danger)}
+.s-upco{background:rgba(59,130,246,.08);color:var(--blue)}
+.bh-fare{font-family:'Space Mono',monospace;font-size:.88rem;color:var(--gold);font-weight:700}
+
+/* TRACKING */
+.track-box{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.5rem;margin-top:1.2rem}
+.track-route{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.track-city{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem}
+.track-line{flex:1;position:relative;border-top:2px solid var(--border)}
+.track-progress{position:absolute;top:-2px;left:0;height:2px;background:var(--accent);border-radius:2px;transition:width 1s}
+.track-bus-icon{position:absolute;top:-10px;font-size:1.1rem;transform:translateX(-50%);transition:left 1s}
+.track-stops{display:flex;justify-content:space-between;margin-top:1.5rem}
+.ts{text-align:center}
+.ts-dot{width:10px;height:10px;border-radius:50%;background:var(--border);margin:0 auto .4rem}
+.ts-dot.done{background:var(--success)}
+.ts-dot.now{background:var(--accent);animation:pulse 2s infinite}
+.ts-name{font-size:.68rem;color:var(--muted)}
+.ts-time{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--muted)}
+.track-status{display:flex;align-items:center;justify-content:space-between;margin-top:1rem;padding:.8rem;background:var(--surface2);border-radius:8px;font-size:.78rem}
+
+/* REVIEWS */
+.review-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:.7rem}
+.rv-hd{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem}
+.rv-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));display:grid;place-items:center;font-weight:700;font-size:.8rem;flex-shrink:0}
+.rv-name{font-weight:700;font-size:.85rem}
+.rv-date{font-size:.68rem;color:var(--muted)}
+.rv-stars{color:var(--gold);font-size:.85rem}
+.rv-text{font-size:.8rem;color:var(--muted);line-height:1.55}
+.rv-route{display:inline-block;font-size:.65rem;background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:.1rem .5rem;border-radius:4px;margin-top:.5rem}
+
+/* WALLET */
+.wallet-card{background:linear-gradient(135deg,#1a0a00,var(--accent));border-radius:18px;padding:2rem;position:relative;overflow:hidden;margin-bottom:1.4rem}
+.wallet-card::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);right:-50px;top:-50px}
+.wallet-card::after{content:'';position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.04);right:80px;bottom:-40px}
+.w-balance-lbl{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;opacity:.75;margin-bottom:.4rem}
+.w-balance{font-family:'Space Mono',monospace;font-size:2.8rem;font-weight:700;margin-bottom:.3rem}
+.w-pts{font-size:.75rem;opacity:.75}
+
+/* PROGRESS */
+.prog-bar{display:flex;align-items:center;justify-content:center;margin:1.5rem 0 2.2rem;flex-wrap:wrap;gap:.3rem}
+.ps{display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.pc{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:.75rem;font-weight:700;color:var(--muted);transition:all .3s;z-index:1}
+.pc.act{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 0 16px rgba(255,92,0,.4)}
+.pc.dn{border-color:var(--success);background:var(--success);color:#fff}
+.pl{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+.pl.act{color:var(--accent)}
+.pline{width:48px;height:2px;background:var(--border);margin-bottom:20px;transition:background .3s}
+.pline.dn{background:var(--success)}
+.back-btn{display:inline-flex;align-items:center;gap:.4rem;color:var(--muted);font-size:.8rem;cursor:pointer;background:none;border:none;font-family:inherit;padding:0 0 1.2rem;transition:color .2s;font-weight:600}
+.back-btn:hover{color:var(--accent)}
+.sp{padding:2rem 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;background:var(--success);color:#fff;padding:.85rem 1.5rem;border-radius:10px;font-weight:600;font-size:.83rem;box-shadow:0 12px 35px rgba(0,0,0,.5);transform:translateY(100px);opacity:0;transition:all .35s;max-width:320px;display:flex;align-items:center;gap:.6rem}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* FEATURES GRID */
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:3rem}
+.feat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.5rem;transition:all .3s;position:relative;overflow:hidden}
+.feat-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .3s;transform-origin:left}
+.feat-card:hover{border-color:rgba(255,92,0,.2);transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.feat-card:hover::before{transform:scaleX(1)}
+.feat-icon{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:1.3rem;margin-bottom:1rem}
+.feat-icon.orange{background:rgba(255,92,0,.1)}
+.feat-icon.teal{background:rgba(0,212,170,.1)}
+.feat-icon.purple{background:rgba(124,58,237,.1)}
+.feat-icon.blue{background:rgba(59,130,246,.1)}
+.feat-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:.4rem}
+.feat-desc{font-size:.75rem;color:var(--muted);line-height:1.6}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .s-grid{grid-template-columns:1fr 1fr}.bus-row{grid-template-columns:1fr 1fr 1fr;gap:.7rem}
+  .seat-wrap{grid-template-columns:1fr}.routes-grid{grid-template-columns:1fr 1fr}
+  .fg{grid-template-columns:1fr}.feat-grid{grid-template-columns:1fr 1fr}
+  .dash-layout{grid-template-columns:1fr}.d-stat-cards{grid-template-columns:1fr 1fr}
+  .pay-methods{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .routes-grid{grid-template-columns:1fr}nav{display:none}.s-grid{grid-template-columns:1fr}
+  .feat-grid{grid-template-columns:1fr 1fr}.d-stat-cards{grid-template-columns:1fr}
+  .pay-methods{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="auth-modal">
+  <div class="modal">
+    <button class="m-close" onclick="closeM('auth-modal')">✕</button>
+    <div class="m-brand">
+      <div class="m-brand-badge">
+        <span>🚌</span>
+        <span class="m-brand-name"><em>AS</em> TRAVEL</span>
+      </div>
+    </div>
+    <div class="auth-switch-bar">
+      <button class="sw-tab on" id="sw-login" onclick="switchAuth('login')">Sign In</button>
+      <button class="sw-tab" id="sw-signup" onclick="switchAuth('signup')">Create Account</button>
+    </div>
+    <div class="err-box" id="auth-err"></div>
+
+    <!-- LOGIN -->
+    <div id="lf">
+      <div class="f-group"><label class="f-label">Email Address</label><input class="f-input" type="email" id="l-email" placeholder="your@email.com"></div>
+      <div class="f-group"><label class="f-label">Password</label>
+        <div class="pw-wrap"><input class="f-input" type="password" id="l-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"><button class="pw-eye" onclick="togglePw('l-pass',this)">👁</button></div>
+      </div>
+      <div style="text-align:right;margin-bottom:.8rem"><span class="forgot-a" onclick="showToast('Reset link sent! 📧','#3b82f6')">Forgot password?</span></div>
+      <button class="btn-full" onclick="doLogin()">Sign In →</button>
+      <div class="divider-or">or</div>
+      <div class="social-row">
+        <button class="btn-social" onclick="socialLogin('Google')">🔴 Google</button>
+        <button class="btn-social" onclick="socialLogin('Facebook')">🔵 Facebook</button>
+        <button class="btn-social" onclick="socialLogin('Apple')">⚫ Apple</button>
+      </div>
+      <div class="switch-txt">New here? <a onclick="switchAuth('signup')">Create free account</a></div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="sf" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
+        <div class="f-group"><label class="f-label">First Name</label><input class="f-input" type="text" id="s-fn" placeholder="First name"></div>
+        <div class="f-group"><label class="f-label">Last Name</label><input class="f-input" type="text" id="s-ln" placeholder="Last name"></div>
+      </div>
+      <div class="f-group"><label class="f-label">Email</label><input class="f-input" type="email" id="s-em" placeholder="your@email.com"></div>
+      <div class="f-group"><label class="f-label">Mobile</label><input class="f-input" type="tel" id="s-mob" placeholder="10-digit mobile" maxlength="10"></div>
+      <div class="f-group"><label class="f-label">Password</label>
+        <div class="pw-wrap"><input class="f-input" type="password" id="s-pw" placeholder="Min 6 characters" oninput="checkStrength(this.value)"><button class="pw-eye" onclick="togglePw('s-pw',this)">👁</button></div>
+        <div class="strength-bar"><div class="strength-fill" id="pw-strength"></div></div>
+      </div>
+      <div class="f-group"><label class="f-label">Confirm Password</label><input class="f-input" type="password" id="s-cpw" placeholder="Repeat password"></div>
+      <button class="btn-full" onclick="doSignup()">Create Account 🚀</button>
+      <div class="switch-txt">Have an account? <a onclick="switchAuth('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="overlay" id="review-modal">
+  <div class="modal" style="max-width:400px">
+    <button class="m-close" onclick="closeM('review-modal')">✕</button>
+    <div class="m-title" style="font-size:1.3rem">Rate Your Journey</div>
+    <div class="m-sub">How was your trip? Your feedback helps others.</div>
+    <div style="text-align:center;margin:1.2rem 0;font-size:.82rem;color:var(--muted)" id="rv-route-lbl"></div>
+    <div class="stars" id="star-container">
+      <button class="star-btn" data-v="1" onclick="setRating(1)">★</button>
+      <button class="star-btn" data-v="2" onclick="setRating(2)">★</button>
+      <button class="star-btn" data-v="3" onclick="setRating(3)">★</button>
+      <button class="star-btn" data-v="4" onclick="setRating(4)">★</button>
+      <button class="star-btn" data-v="5" onclick="setRating(5)">★</button>
+    </div>
+    <div style="margin-bottom:.9rem"><label class="f-label">Your Review</label><textarea class="f-input" id="rv-text" rows="3" placeholder="Share your experience..." style="resize:vertical;width:100%"></textarea></div>
+    <button class="btn-full" onclick="submitReview()">Submit Review</button>
+  </div>
+</div>
+
+<!-- SHARE TRIP MODAL -->
+<div class="overlay" id="share-modal">
+  <div class="modal" style="max-width:400px">
+    <button class="m-close" onclick="closeM('share-modal')">✕</button>
+    <div class="m-title" style="font-size:1.3rem">Share Trip Details</div>
+    <div class="m-sub">Let someone know about your journey</div>
+    <div id="share-details" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1rem;font-size:.8rem;line-height:1.8"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn-full" style="flex:1" onclick="copyShareLink()">📋 Copy Details</button>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-top:.5rem">
+      <button class="btn-outline" style="flex:1;padding:.6rem" onclick="shareVia('WhatsApp')">💬 WhatsApp</button>
+      <button class="btn-outline" style="flex:1;padding:.6rem" onclick="shareVia('SMS')">💬 SMS</button>
+      <button class="btn-outline" style="flex:1;padding:.6rem" onclick="shareVia('Email')">📧 Email</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="showHome()">
+      <div class="logo-mark">🚌</div>
+      <div>
+        <div class="logo-text"><em>AS</em> TRAVEL</div>
+        <div class="logo-tagline">Safe · Fast · Reliable</div>
+      </div>
+    </div>
+    <nav>
+      <a class="active" onclick="showHome()">Home</a>
+      <a onclick="reqLogin(showDash)">My Trips</a>
+      <a onclick="reqLogin(()=>showDashTab('tracking'))">Live Track<span class="badge-pill">LIVE</span></a>
+      <a onclick="reqLogin(()=>showDashTab('wallet'))">Wallet</a>
+      <a onclick="reqLogin(()=>showDashTab('cancel'))">Cancel</a>
+    </nav>
+    <div class="nav-right">
+      <div id="nav-out" style="display:flex;gap:.4rem">
+        <button class="btn-outline" onclick="openM('auth-modal','login')">Sign In</button>
+        <button class="btn-primary" onclick="openM('auth-modal','signup')">Join Free →</button>
+      </div>
+      <div class="user-menu" id="nav-in" style="display:none">
+        <span style="font-size:.78rem;color:var(--muted);margin-right:.4rem">Hi, <strong id="nav-uname" style="color:var(--text)"></strong></span>
+        <div class="u-avatar" id="nav-av" onclick="toggleUD()"></div>
+        <div class="u-dropdown" id="udrop">
+          <div class="ud-head">
+            <div class="ud-name" id="dd-name"></div>
+            <div class="ud-email" id="dd-email"></div>
+            <div class="ud-points" id="dd-pts">🏆 0 Loyalty Points</div>
+          </div>
+          <div class="ud-item" onclick="reqLogin(showDash);toggleUD()">🎫 My Tickets</div>
+          <div class="ud-item" onclick="reqLogin(()=>showDashTab('profile'));toggleUD()">👤 Profile</div>
+          <div class="ud-item" onclick="reqLogin(()=>showDashTab('wallet'));toggleUD()">💰 Wallet</div>
+          <div class="ud-item" onclick="reqLogin(()=>showDashTab('tracking'));toggleUD()">📍 Track Bus</div>
+          <div class="ud-item" onclick="reqLogin(()=>showDashTab('reviews'));toggleUD()">⭐ My Reviews</div>
+          <div class="ud-item" onclick="openM('review-modal')">✍️ Write a Review</div>
+          <div class="ud-item red" onclick="doLogout()">🚪 Sign Out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ══ HOME ══ -->
+<div id="home-section">
+  <div class="hero">
+    <div class="hero-float">BUS</div>
+    <div class="hero-badge">🟢 Live — 847 buses running today</div>
+    <h1>Book Your Bus<br>Journey with <em>AS Travel</em></h1>
+    <p class="hero-sub">The smartest way to travel across Andhra Pradesh & Telangana — 200+ routes, real-time tracking, instant e-tickets.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" style="padding:.75rem 1.8rem;font-size:.95rem;font-family:'Syne',sans-serif;font-weight:800" onclick="document.getElementById('from-city').focus()">Search Buses →</button>
+      <button class="btn-outline" style="padding:.75rem 1.4rem;font-size:.88rem" onclick="reqLogin(()=>showDashTab('tracking'))">📍 Track My Bus</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hstat-val">200+</div><div class="hstat-lbl">Routes</div></div>
+      <div><div class="hstat-val">50+</div><div class="hstat-lbl">Bus Types</div></div>
+      <div><div class="hstat-val">98%</div><div class="hstat-lbl">On-Time</div></div>
+      <div><div class="hstat-val">1L+</div><div class="hstat-lbl">Happy Travellers</div></div>
+      <div><div class="hstat-val">4.8★</div><div class="hstat-lbl">App Rating</div></div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-card">
+    <div class="trip-toggle">
+      <button class="trip-btn on" onclick="setTrip(this)">One Way</button>
+      <button class="trip-btn" onclick="setTrip(this)">Round Trip</button>
+    </div>
+    <div class="s-grid">
+      <div class="s-field"><label>🏙 From</label>
+        <select id="from-city">
+          <option value="">Select Departure</option>
+          <option>Nellore</option><option>Hyderabad</option><option>Vijayawada</option>
+          <option>Visakhapatnam</option><option>Tirupati</option><option>Guntur</option>
+          <option>Kurnool</option><option>Rajahmundry</option><option>Kadapa</option>
+          <option>Anantapur</option><option>Chennai</option><option>Bangalore</option>
+          <option>Ongole</option><option>Eluru</option><option>Warangal</option>
+          <option>Nizamabad</option><option>Karimnagar</option>
+        </select>
+      </div>
+      <div class="swap-box"><button class="swap-btn" onclick="swapC()" title="Swap cities">⇌</button></div>
+      <div class="s-field"><label>🏙 To</label>
+        <select id="to-city">
+          <option value="">Select Destination</option>
+          <option>Hyderabad</option><option>Vijayawada</option><option>Nellore</option>
+          <option>Visakhapatnam</option><option>Tirupati</option><option>Guntur</option>
+          <option>Kurnool</option><option>Rajahmundry</option><option>Kadapa</option>
+          <option>Anantapur</option><option>Chennai</option><option>Bangalore</option>
+          <option>Ongole</option><option>Eluru</option><option>Warangal</option>
+          <option>Nizamabad</option><option>Karimnagar</option>
+        </select>
+      </div>
+      <div class="s-field"><label>📅 Journey Date</label><input type="date" id="jdate"></div>
+      <div class="s-field"><label>👥 Passengers</label>
+        <select id="pax-count">
+          <option value="1">1 Passenger</option><option value="2">2 Passengers</option>
+          <option value="3">3 Passengers</option><option value="4">4 Passengers</option>
+          <option value="5">5 Passengers</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:1rem">
+      <button class="btn-search-big" onclick="searchBuses()">🔍 Search Buses</button>
+    </div>
+    <div class="search-footer">
+      <div class="sf-item"><div class="sf-val">200+</div><div class="sf-lbl">Daily Routes</div></div>
+      <div class="sf-item"><div class="sf-val">847</div><div class="sf-lbl">Buses Today</div></div>
+      <div class="sf-item"><div class="sf-val">₹89</div><div class="sf-lbl">Lowest Fare</div></div>
+      <div class="sf-item"><div class="sf-val">FREE</div><div class="sf-lbl">Cancellation</div></div>
+    </div>
+  </div>
+
+  <!-- OFFERS MARQUEE -->
+  <div class="offers-strip">
+    <div class="strip-label">🏷 Live Offers</div>
+    <div class="strip-scroll">
+      <div class="strip-inner">
+        <div class="offer-chip"><strong>FIRST50</strong> ₹50 off first booking</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>STUDENT20</strong> 20% off with ID</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>WEEKEND10</strong> 10% off Sat/Sun</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>SENIOR30</strong> 30% off 60+ age</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>ASREWARD</strong> 150 loyalty pts bonus</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>MONSOON15</strong> 15% off this season</div>
+        <div class="offer-chip">•</div>
+        <!-- duplicate for seamless loop -->
+        <div class="offer-chip"><strong>FIRST50</strong> ₹50 off first booking</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>STUDENT20</strong> 20% off with ID</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>WEEKEND10</strong> 10% off Sat/Sun</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>SENIOR30</strong> 30% off 60+ age</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>ASREWARD</strong> 150 loyalty pts bonus</div>
+        <div class="offer-chip">•</div>
+        <div class="offer-chip"><strong>MONSOON15</strong> 15% off this season</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPULAR ROUTES -->
+  <div class="sec-hd">
+    <div><div class="sec-title">Popular <em>Routes</em></div><div class="sec-sub">Most booked this week</div></div>
+    <a class="sec-link">View all →</a>
+  </div>
+  <div class="routes-grid">
+    <div class="r-card" onclick="qs('Nellore','Hyderabad')"><div class="r-card-glow"></div><div class="r-card-top"><div class="r-route"><span>Nellore</span><span class="r-arrow">→</span><span>Hyderabad</span></div><div class="r-price">₹450</div></div><div class="r-meta"><span>⏱ 6h 30m</span><span>📍 360 km</span><span>28 buses</span></div><span class="r-badge hot">🔥 Popular</span><div class="r-book-hint">Tap to book →</div></div>
+    <div class="r-card" onclick="qs('Vijayawada','Hyderabad')"><div class="r-card-glow"></div><div class="r-card-top"><div class="r-route"><span>Vijayawada</span><span class="r-arrow">→</span><span>Hyderabad</span></div><div class="r-price">₹380</div></div><div class="r-meta"><span>⏱ 5h 00m</span><span>📍 275 km</span><span>22 buses</span></div><span class="r-badge new">✨ AC Sleeper</span><div class="r-book-hint">Tap to book →</div></div>
+    <div class="r-card" onclick="qs('Visakhapatnam','Hyderabad')"><div class="r-card-glow"></div><div class="r-card-top"><div class="r-route"><span>Vizag</span><span class="r-arrow">→</span><span>Hyderabad</span></div><div class="r-price">₹750</div></div><div class="r-meta"><span>⏱ 11h 00m</span><span>📍 620 km</span><span>15 buses</span></div><span class="r-badge hot">🌙 Overnight</span><div class="r-book-hint">Tap to book →</div></div>
+    <div class="r-card" onclick="qs('Tirupati','Chennai')"><div class="r-card-glow"></div><div class="r-card-top"><div class="r-route"><span>Tirupati</span><span class="r-arrow">→</span><span>Chennai</span></div><div class="r-price">₹320</div></div><div class="r-meta"><span>⏱ 3h 30m</span><span>📍 140 km</span><span>18 buses</span></div><span class="r-badge fast">⚡ Express</span><div class="r-book-hint">Tap to book →</div></div>
+    <div class="r-card" onclick="qs('Guntur','Bangalore')"><div class="r-card-glow"></div><div class="r-card-top"><div class="r-route"><span>Guntur</span><span class="r-arrow">→</span><span>Bangalore</span></div><div class="r-price">₹900</div></div><div class="r-meta"><span>⏱ 9h 00m</span><span>📍 510 km</span><span>10 buses</span></div><span class="r-badge new">🚌 Volvo AC</span><div class="r-book-hint">Tap to book →</div></div>
+    <div class="r-card" onclick="qs('Kurnool','Hyderabad')"><div class="r-card-glow"></div><div class="r-card-top"><div class="r-route"><span>Kurnool</span><span class="r-arrow">→</span><span>Hyderabad</span></div><div class="r-price">₹350</div></div><div class="r-meta"><span>⏱ 4h 30m</span><span>📍 210 km</span><span>16 buses</span></div><span class="r-badge fast">⚡ Super Fast</span><div class="r-book-hint">Tap to book →</div></div>
+  </div>
+
+  <!-- WHY CHOOSE US -->
+  <div class="sec-hd"><div><div class="sec-title">Why <em>AS Travel?</em></div><div class="sec-sub">Trusted by 1 Lakh+ passengers</div></div></div>
+  <div class="feat-grid">
+    <div class="feat-card"><div class="feat-icon orange">📍</div><div class="feat-title">Real-Time Tracking</div><div class="feat-desc">Track your bus live on the map with GPS. Share location with family.</div></div>
+    <div class="feat-card"><div class="feat-icon teal">🔒</div><div class="feat-title">Secure Payments</div><div class="feat-desc">256-bit SSL encryption on all transactions. 100% safe & refundable.</div></div>
+    <div class="feat-card"><div class="feat-icon purple">🏆</div><div class="feat-title">Loyalty Points</div><div class="feat-desc">Earn points on every booking. Redeem for free tickets and discounts.</div></div>
+    <div class="feat-card"><div class="feat-icon blue">⚡</div><div class="feat-title">Instant E-Ticket</div><div class="feat-desc">Get e-ticket on SMS & email instantly. No printing needed. Board with PNR.</div></div>
+  </div>
+
+  <!-- REVIEWS SECTION -->
+  <div class="sec-hd"><div><div class="sec-title">Traveller <em>Reviews</em></div><div class="sec-sub">What our passengers say</div></div>
+  <button class="btn-outline" style="padding:.45rem .9rem;font-size:.75rem" onclick="openM('review-modal')">✍ Write Review</button></div>
+  <div id="reviews-container">
+    <div class="review-card"><div class="rv-hd"><div class="rv-av">RK</div><div><div class="rv-name">Ravi Kumar</div><div class="rv-date">March 2025</div></div><div style="margin-left:auto"><div class="rv-stars">★★★★★</div><div style="font-size:.65rem;color:var(--muted)">5/5</div></div></div><div class="rv-text">Excellent service! Bus was on time, seats were clean and comfortable. The AC was perfect. Driver was professional. Highly recommend AS Travel for overnight journeys.</div><span class="rv-route">Nellore → Hyderabad</span></div>
+    <div class="review-card"><div class="rv-hd"><div class="rv-av" style="background:linear-gradient(135deg,var(--teal),var(--blue))">PL</div><div><div class="rv-name">Priya Lakshmi</div><div class="rv-date">Feb 2025</div></div><div style="margin-left:auto"><div class="rv-stars">★★★★☆</div><div style="font-size:.65rem;color:var(--muted)">4/5</div></div></div><div class="rv-text">Good experience overall. Booking was smooth and easy. Bus arrived 15 min late but rest of the journey was great. Live tracking feature is very useful!</div><span class="rv-route">Vijayawada → Hyderabad</span></div>
+    <div class="review-card"><div class="rv-hd"><div class="rv-av" style="background:linear-gradient(135deg,var(--gold),#e67e22)">AS</div><div><div class="rv-name">Arjun Sharma</div><div class="rv-date">Jan 2025</div></div><div style="margin-left:auto"><div class="rv-stars">★★★★★</div><div style="font-size:.65rem;color:var(--muted)">5/5</div></div></div><div class="rv-text">Best bus service in AP! Used the STUDENT20 promo code and saved a lot. The seat selection feature is super helpful. Will definitely book again.</div><span class="rv-route">Tirupati → Chennai</span></div>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div id="results-section" class="sp">
+  <button class="back-btn" onclick="showHome()">← Back to Home</button>
+  <div class="prog-bar">
+    <div class="ps"><div class="pc dn" id="p1">✓</div><div class="pl" id="pl1">Search</div></div>
+    <div class="pline dn" id="l1"></div>
+    <div class="ps"><div class="pc act" id="p2">2</div><div class="pl act" id="pl2">Bus</div></div>
+    <div class="pline" id="l2"></div>
+    <div class="ps"><div class="pc" id="p3">3</div><div class="pl" id="pl3">Seats</div></div>
+    <div class="pline" id="l3"></div>
+    <div class="ps"><div class="pc" id="p4">4</div><div class="pl" id="pl4">Passengers</div></div>
+    <div class="pline" id="l4"></div>
+    <div class="ps"><div class="pc" id="p5">5</div><div class="pl" id="pl5">Payment</div></div>
+    <div class="pline" id="l5"></div>
+    <div class="ps"><div class="pc" id="p6">6</div><div class="pl" id="pl6">Confirm</div></div>
+  </div>
+  <div class="results-top">
+    <div><div class="results-title-row" id="res-title">BUSES FOUND</div><div class="results-meta" id="res-meta"></div></div>
+    <div class="filter-row">
+      <select class="sort-sel" onchange="sortBuses(this.value)"><option value="">Sort by</option><option value="price">Price: Low to High</option><option value="dep">Departure: Early First</option><option value="rating">Best Rated</option><option value="seats">Most Seats</option></select>
+      <button class="fc on" onclick="filterB('all',this)">All</button>
+      <button class="fc" onclick="filterB('ac',this)">AC Only</button>
+      <button class="fc" onclick="filterB('sleeper',this)">Sleeper</button>
+      <button class="fc" onclick="filterB('nonac',this)">Non-AC</button>
+      <button class="fc" onclick="filterB('volvo',this)">Volvo</button>
+    </div>
+  </div>
+  <div id="bus-list"></div>
+</div>
+
+<!-- ══ SEATS ══ -->
+<div id="seat-section" class="sp">
+  <button class="back-btn" onclick="showSec('results-section')">← Back to Bus List</button>
+  <div class="sec-title" id="seat-title">SELECT SEATS</div>
+  <div class="sec-sub" id="seat-sub"></div>
+  <div style="margin:1.5rem 0 2rem"><div class="prog-bar" style="margin:0">
+    <div class="ps"><div class="pc dn" id="sp1">✓</div><div class="pl" id="spl1">Search</div></div>
+    <div class="pline dn" id="sl1"></div>
+    <div class="ps"><div class="pc dn" id="sp2">✓</div><div class="pl" id="spl2">Bus</div></div>
+    <div class="pline dn" id="sl2"></div>
+    <div class="ps"><div class="pc act" id="sp3">3</div><div class="pl act" id="spl3">Seats</div></div>
+    <div class="pline" id="sl3"></div>
+    <div class="ps"><div class="pc" id="sp4">4</div><div class="pl" id="spl4">Passengers</div></div>
+    <div class="pline" id="sl4"></div>
+    <div class="ps"><div class="pc" id="sp5">5</div><div class="pl" id="spl5">Payment</div></div>
+    <div class="pline" id="sl5"></div>
+    <div class="ps"><div class="pc" id="sp6">6</div><div class="pl" id="spl6">Confirm</div></div>
+  </div></div>
+  <div class="seat-wrap">
+    <div class="seat-map-box">
+      <div class="seat-legend">
+        <div class="leg-item"><div class="leg-dot d-avail"></div> Available</div>
+        <div class="leg-item"><div class="leg-dot d-sel"></div> Selected</div>
+        <div class="leg-item"><div class="leg-dot d-bkd"></div> Booked</div>
+        <div class="leg-item"><div class="leg-dot d-ladies"></div> Ladies Only</div>
+        <div class="leg-item"><div class="leg-dot d-exit"></div> Exit Row</div>
+      </div>
+      <div class="s-floor">🚌 Driver Cabin</div>
+      <div class="seat-grid" id="seat-map"></div>
+    </div>
+    <div class="bk-summary">
+      <div class="bk-title">Booking Summary</div>
+      <div class="bk-row"><span class="bk-lbl">Route</span><span class="bk-val" id="s-route">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Date</span><span class="bk-val" id="s-date">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Bus</span><span class="bk-val" id="s-bus">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Departure</span><span class="bk-val" id="s-time">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Fare/Seat</span><span class="bk-val" id="s-fare">—</span></div>
+      <div style="margin:.4rem 0 0;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:.8rem">Selected Seats</div>
+      <div class="sel-seats-box" id="sel-seats-disp">No seats selected</div>
+      <div class="bk-row" id="disc-row" style="display:none"><span class="bk-lbl" style="color:var(--success)">Promo Discount</span><span class="bk-val" style="color:var(--success)" id="disc-val">—</span></div>
+      <div class="bk-total"><span class="bk-total-lbl">TOTAL</span><span class="bk-total-val" id="bk-total">₹0</span></div>
+      <div class="promo-wrap">
+        <div class="promo-lbl">Promo Code</div>
+        <div class="promo-row"><input class="promo-inp" id="promo-in" placeholder="e.g. STUDENT20"><button class="btn-apply" onclick="applyPromo()">Apply</button></div>
+        <div class="promo-msg" id="promo-msg"></div>
+      </div>
+      <button class="btn-proceed" id="btn-proceed" onclick="showPassenger()" disabled>Proceed to Passengers →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PASSENGER ══ -->
+<div id="passenger-section" class="sp">
+  <button class="back-btn" onclick="showSec('seat-section')">← Back to Seats</button>
+  <div class="sec-title">Passenger <em style="color:var(--accent);font-style:normal">Details</em></div>
+  <div class="sec-sub">Enter details for all travellers</div>
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:2rem;margin-top:1.5rem">
+    <div>
+      <div id="pax-forms"></div>
+      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.4rem;margin-top:1rem">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;font-size:.88rem;text-transform:uppercase;letter-spacing:.5px">📞 Contact Details</div>
+        <div class="fg">
+          <div class="ff"><label>Mobile Number</label><input type="tel" id="c-mob" placeholder="10-digit number" maxlength="10"></div>
+          <div class="ff"><label>Email ID</label><input type="email" id="c-em" placeholder="your@email.com"></div>
+        </div>
+        <div style="margin-top:.8rem;font-size:.72rem;color:var(--muted)">📩 Your e-ticket will be sent to this email & mobile</div>
+      </div>
+      <div style="margin-top:1.2rem;display:flex;gap:.8rem">
+        <button class="btn-primary" style="padding:.85rem 1.8rem;font-size:.9rem" onclick="showPayment()">Continue to Payment →</button>
+        <button class="btn-outline" style="padding:.85rem 1.2rem;font-size:.85rem" onclick="openM('share-modal')">📤 Share Trip</button>
+      </div>
+    </div>
+    <div class="bk-summary" style="height:fit-content">
+      <div class="bk-title">Your Booking</div>
+      <div class="bk-row"><span class="bk-lbl">Route</span><span class="bk-val" id="ps-route">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Date</span><span class="bk-val" id="ps-date">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Bus</span><span class="bk-val" id="ps-bus">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Seats</span><span class="bk-val" id="ps-seats">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Passengers</span><span class="bk-val" id="ps-pax">—</span></div>
+      <div class="bk-total"><span class="bk-total-lbl">TOTAL</span><span class="bk-total-val" id="ps-total">₹0</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAYMENT ══ -->
+<div id="payment-section" class="sp">
+  <button class="back-btn" onclick="showSec('passenger-section')">← Back</button>
+  <div class="sec-title">Secure <em style="color:var(--accent);font-style:normal">Payment</em></div>
+  <div class="sec-sub">Your payment is protected by 256-bit SSL encryption</div>
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:2rem;margin-top:1.5rem">
+    <div>
+      <div class="pay-methods">
+        <div class="pay-card on" id="pm-card" onclick="selPay('card')"><div class="tick">✓</div><div class="p-icon">💳</div><div class="p-name">Card</div></div>
+        <div class="pay-card" id="pm-upi" onclick="selPay('upi')"><div class="tick">✓</div><div class="p-icon">📱</div><div class="p-name">UPI</div></div>
+        <div class="pay-card" id="pm-nb" onclick="selPay('nb')"><div class="tick">✓</div><div class="p-icon">🏦</div><div class="p-name">Net Banking</div></div>
+        <div class="pay-card" id="pm-wallet" onclick="selPay('wallet')"><div class="tick">✓</div><div class="p-icon">👛</div><div class="p-name">Wallet</div></div>
+        <div class="pay-card" id="pm-emi" onclick="selPay('emi')"><div class="tick">✓</div><div class="p-icon">📅</div><div class="p-name">EMI</div></div>
+        <div class="pay-card" id="pm-cod" onclick="selPay('cod')"><div class="tick">✓</div><div class="p-icon">💵</div><div class="p-name">Cash Counter</div></div>
+      </div>
+      <div class="pay-form" id="pf-card">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.9rem">Card Details</div>
+        <div class="ff"><label>Card Number</label><input type="text" id="card-no" placeholder="1234  5678  9012  3456" maxlength="19" oninput="fmtCard(this)" class="f-input" style="background:var(--surface2)"></div>
+        <div class="card-2col">
+          <div class="ff"><label>Expiry</label><input type="text" placeholder="MM / YY" maxlength="7" class="f-input" style="background:var(--surface2)"></div>
+          <div class="ff"><label>CVV</label><input type="password" placeholder="•••" maxlength="3" class="f-input" style="background:var(--surface2)"></div>
+        </div>
+        <div class="ff" style="margin-top:.8rem"><label>Name on Card</label><input type="text" placeholder="Full name as on card" class="f-input" style="background:var(--surface2)"></div>
+        <div style="margin-top:.9rem;display:flex;gap:.5rem;font-size:.7rem;color:var(--muted);align-items:center">🔒 Secured by SSL &nbsp;|&nbsp; 💳 Visa / MC / RuPay accepted</div>
+      </div>
+      <div class="pay-form" id="pf-upi" style="display:none">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.9rem">UPI Payment</div>
+        <div class="ff"><label>UPI ID / VPA</label><input type="text" placeholder="yourname@okaxis" class="f-input" style="background:var(--surface2)"></div>
+        <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <span style="cursor:pointer;padding:.4rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-size:.75rem;transition:all .2s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">Google Pay</span>
+          <span style="cursor:pointer;padding:.4rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-size:.75rem;transition:all .2s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">PhonePe</span>
+          <span style="cursor:pointer;padding:.4rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-size:.75rem;transition:all .2s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">Paytm</span>
+          <span style="cursor:pointer;padding:.4rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-size:.75rem;transition:all .2s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">BHIM UPI</span>
+        </div>
+      </div>
+      <div class="pay-form" id="pf-nb" style="display:none">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.9rem">Net Banking</div>
+        <div class="ff"><label>Select Bank</label>
+          <select class="f-input" style="background:var(--surface2)">
+            <option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option><option>Canara Bank</option><option>Bank of Baroda</option><option>Punjab National Bank</option>
+          </select>
+        </div>
+      </div>
+      <div class="pay-form" id="pf-wallet" style="display:none"><p style="color:var(--muted);font-size:.85rem;line-height:1.6">You will be redirected to your wallet to complete payment. Paytm, Amazon Pay, PhonePe wallet accepted.</p></div>
+      <div class="pay-form" id="pf-emi" style="display:none"><p style="color:var(--muted);font-size:.85rem;line-height:1.6">EMI available on transactions ₹500+. Available on HDFC, ICICI, Axis, SBI cards. 0% interest on 3-month tenure.</p></div>
+      <div class="pay-form" id="pf-cod" style="display:none"><p style="color:var(--muted);font-size:.85rem;line-height:1.6">Pay at the AS TRAVEL counter at least 30 min before departure. Present your booking ID / PNR. Seat will be held for 2 hours.</p></div>
+      <button class="btn-primary" style="width:100%;padding:1rem;font-size:1rem;font-family:'Syne',sans-serif;font-weight:800" onclick="confirmBooking()">🔒 Pay & Confirm — ₹<span id="pay-btn-amt">0</span></button>
+    </div>
+    <div class="fare-box">
+      <div class="bk-title">Fare Summary</div>
+      <div class="bk-row"><span class="bk-lbl">Base Fare</span><span class="bk-val" id="f-base">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">GST (5%)</span><span class="bk-val" id="f-gst">—</span></div>
+      <div class="bk-row"><span class="bk-lbl">Booking Fee</span><span class="bk-val">₹25</span></div>
+      <div class="bk-row" id="f-disc-row" style="display:none"><span class="bk-lbl" style="color:var(--success)">Promo Discount</span><span class="bk-val" style="color:var(--success)" id="f-disc-val">—</span></div>
+      <div class="bk-total"><span class="bk-total-lbl">Total Payable</span><span class="bk-total-val" id="f-total">₹0</span></div>
+      <div style="margin-top:1rem;padding:.8rem;background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.15);border-radius:9px;font-size:.72rem;color:var(--muted);line-height:1.6">
+        🔒 Secure &amp; encrypted<br>
+        ✅ Free cancellation 24h+<br>
+        🎁 Earn 50 loyalty points
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRM ══ -->
+<div id="confirm-section" class="sp" style="text-align:center;padding-bottom:4rem">
+  <div class="confetti-ring" id="confetti">🎉</div>
+  <h2 style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin-bottom:.5rem">Booking Confirmed!</h2>
+  <p style="color:var(--muted);margin-bottom:2rem;font-size:.9rem">E-ticket sent to your email & mobile. Show PNR at boarding.</p>
+  <div class="ticket-wrap">
+    <div class="t-head">
+      <div class="t-head-brand">🚌 AS TRAVEL</div>
+      <div class="t-pnr" id="t-pnr">PNR: —</div>
+    </div>
+    <div class="t-body">
+      <div class="t-route"><span id="t-from">—</span><span style="color:var(--accent)">→</span><span id="t-to">—</span></div>
+      <div class="t-r"><span class="t-lbl">Date</span><span id="t-date">—</span></div>
+      <div class="t-r"><span class="t-lbl">Departure</span><span id="t-dep">—</span></div>
+      <div class="t-r"><span class="t-lbl">Bus</span><span id="t-bus">—</span></div>
+      <div class="t-r"><span class="t-lbl">Seats</span><span id="t-seats">—</span></div>
+      <div class="t-r"><span class="t-lbl">Passengers</span><span id="t-pax">—</span></div>
+      <div class="t-r"><span class="t-lbl">Boarding Point</span><span id="t-board">—</span></div>
+      <hr class="t-hr">
+      <div class="t-r"><span class="t-lbl">Payment</span><span id="t-pay">—</span></div>
+      <div class="t-r" style="font-weight:700"><span class="t-lbl">Amount Paid</span><span id="t-amt" style="color:var(--gold);font-family:'Space Mono',monospace;font-size:1.1rem">₹0</span></div>
+      <div class="t-r" style="margin-top:.5rem"><span class="t-lbl">Loyalty Points Earned</span><span style="color:var(--teal);font-weight:700">+50 pts 🏆</span></div>
+    </div>
+    <div class="t-foot">
+      <div class="bcode" id="t-bcode">||| AS TRAVEL |||</div>
+      <div class="qr-placeholder"></div>
+    </div>
+  </div>
+  <div style="margin-top:1.8rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+    <button class="btn-primary" onclick="window.print()">🖨 Print Ticket</button>
+    <button class="btn-outline" onclick="openM('share-modal')">📤 Share Trip</button>
+    <button class="btn-outline" onclick="openM('review-modal')">⭐ Rate Journey</button>
+    <button class="btn-primary" style="background:var(--surface2);box-shadow:none;border:1.5px solid var(--border)" onclick="showHome()">Book Another</button>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="dashboard-section" class="sp">
+  <button class="back-btn" onclick="showHome()">← Back to Home</button>
+  <div class="sec-title">My <em style="color:var(--accent);font-style:normal">Dashboard</em></div>
+  <div class="dash-layout">
+    <div class="dash-side">
+      <div class="da-avatar" id="da-av"></div>
+      <div class="da-name" id="da-name">—</div>
+      <div class="da-email" id="da-email">—</div>
+      <div class="da-points"><div class="da-pts-badge">🏆 <span id="da-pts">250</span> Loyalty Points</div></div>
+      <hr class="da-sep">
+      <div class="dm-item dmon" onclick="showDashTab('bookings',this)">🎫 My Bookings<span class="dm-count" id="bk-count">4</span></div>
+      <div class="dm-item" onclick="showDashTab('profile',this)">👤 My Profile</div>
+      <div class="dm-item" onclick="showDashTab('wallet',this)">💰 AS Wallet</div>
+      <div class="dm-item" onclick="showDashTab('tracking',this)">📍 Live Track Bus</div>
+      <div class="dm-item" onclick="showDashTab('cancel',this)">❌ Cancel Ticket</div>
+      <div class="dm-item" onclick="showDashTab('reviews',this)">⭐ My Reviews</div>
+      <div class="dm-item" style="color:var(--danger);margin-top:.8rem" onclick="doLogout()">🚪 Sign Out</div>
+    </div>
+    <div id="dash-main-content">
+      <!-- BOOKINGS -->
+      <div id="dt-bookings">
+        <div class="d-stat-cards">
+          <div class="dsc"><div class="dsc-val" id="dk-total">4</div><div class="dsc-lbl">Total Trips</div></div>
+          <div class="dsc"><div class="dsc-val" id="dk-upcoming">2</div><div class="dsc-lbl">Upcoming</div></div>
+          <div class="dsc"><div class="dsc-val">₹620</div><div class="dsc-lbl">Saved</div></div>
+        </div>
+        <div class="sec-title" style="font-size:1.2rem;margin-bottom:1rem">Booking History</div>
+        <div id="bk-hist-list"></div>
+      </div>
+      <!-- PROFILE -->
+      <div id="dt-profile" style="display:none">
+        <div class="sec-title" style="font-size:1.2rem;margin-bottom:1rem">My Profile</div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.5rem">
+          <div class="fg" style="margin-bottom:.9rem">
+            <div class="ff"><label>First Name</label><input id="pr-fn" class="f-input" style="background:var(--surface2)"></div>
+            <div class="ff"><label>Last Name</label><input id="pr-ln" class="f-input" style="background:var(--surface2)"></div>
+          </div>
+          <div class="fg" style="margin-bottom:.9rem">
+            <div class="ff"><label>Email (read-only)</label><input id="pr-em" class="f-input" style="background:var(--surface2);opacity:.6" readonly></div>
+            <div class="ff"><label>Mobile</label><input id="pr-mob" class="f-input" style="background:var(--surface2)"></div>
+          </div>
+          <div class="fg" style="margin-bottom:.9rem">
+            <div class="ff"><label>Date of Birth</label><input id="pr-dob" type="date" class="f-input" style="background:var(--surface2)"></div>
+            <div class="ff"><label>Gender</label>
+              <select id="pr-gen" class="f-input" style="background:var(--surface2)">
+                <option>Male</option><option>Female</option><option>Prefer Not to Say</option>
+              </select>
+            </div>
+          </div>
+          <div class="ff" style="margin-bottom:1.2rem"><label>Home City</label>
+            <select id="pr-city" class="f-input" style="background:var(--surface2)">
+              <option>Nellore</option><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Tirupati</option><option>Guntur</option><option>Kurnool</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="saveProfile()">Save Changes ✓</button>
+        </div>
+      </div>
+      <!-- WALLET -->
+      <div id="dt-wallet" style="display:none">
+        <div class="sec-title" style="font-size:1.2rem;margin-bottom:1rem">AS Wallet</div>
+        <div class="wallet-card">
+          <div class="w-balance-lbl">Available Balance</div>
+          <div class="w-balance">₹250.00</div>
+          <div class="w-pts">🏆 250 Loyalty Points (≈ ₹25)</div>
+          <div style="position:absolute;bottom:1.2rem;right:1.5rem;font-size:.65rem;opacity:.5;font-family:'Space Mono',monospace">AS TRAVEL WALLET</div>
+        </div>
+        <div style="display:flex;gap:.7rem;margin-bottom:1.5rem;flex-wrap:wrap">
+          <button class="btn-primary" style="padding:.65rem 1.2rem;font-size:.82rem">+ Add Money</button>
+          <button class="btn-outline" style="padding:.65rem 1.2rem;font-size:.82rem">Redeem Points</button>
+          <button class="btn-outline" style="padding:.65rem 1.2rem;font-size:.82rem">Transfer</button>
+        </div>
+        <div class="sec-title" style="font-size:1rem;margin-bottom:.8rem">Transactions</div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:1.1rem 1.3rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:.83rem;font-weight:600">Booking — Nellore → Hyd</div><div style="font-size:.68rem;color:var(--muted)">10 Jul 2025 • PNR: AS7H3K9P</div></div><span style="color:var(--danger);font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700">−₹450</span></div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:1.1rem 1.3rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:.83rem;font-weight:600">Refund — Cancelled Trip</div><div style="font-size:.68rem;color:var(--muted)">05 Jun 2025</div></div><span style="color:var(--success);font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700">+₹380</span></div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:1.1rem 1.3rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:.83rem;font-weight:600">Added via UPI</div><div style="font-size:.68rem;color:var(--muted)">01 Jun 2025</div></div><span style="color:var(--success);font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700">+₹500</span></div>
+      </div>
+      <!-- LIVE TRACKING -->
+      <div id="dt-tracking" style="display:none">
+        <div class="sec-title" style="font-size:1.2rem;margin-bottom:.4rem">Live Bus Tracking</div>
+        <div class="sec-sub" style="margin-bottom:1.2rem">Track your bus in real-time</div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:1rem">
+          <div class="fg">
+            <div class="ff"><label>Enter PNR / Booking ID</label><input id="track-pnr" class="f-input" style="background:var(--surface2)" placeholder="e.g. AS7H3K9P"></div>
+            <div class="ff"><label>&nbsp;</label><button class="btn-primary" style="padding:.78rem 1.4rem;font-size:.85rem;width:100%" onclick="trackBus()">Track Now 📍</button></div>
+          </div>
+        </div>
+        <div id="track-result" style="display:none">
+          <div class="track-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem" id="trk-title">Nellore → Hyderabad</div>
+                <div style="font-size:.7rem;color:var(--muted)">Bus: AS TRAVELS EXPRESS | Seat: 12</div>
+              </div>
+              <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+            </div>
+            <div class="track-route">
+              <div class="track-city" id="trk-from">Nellore</div>
+              <div class="track-line" id="track-line-wrap">
+                <div class="track-progress" id="trk-progress" style="width:45%"></div>
+                <div class="track-bus-icon" id="trk-bus-icon" style="left:45%">🚌</div>
+              </div>
+              <div class="track-city" id="trk-to">Hyderabad</div>
+            </div>
+            <div class="track-stops">
+              <div class="ts"><div class="ts-dot done"></div><div class="ts-name" id="ts1">Nellore</div><div class="ts-time">06:00</div></div>
+              <div class="ts"><div class="ts-dot done"></div><div class="ts-name">Ongole</div><div class="ts-time">07:30</div></div>
+              <div class="ts"><div class="ts-dot now"></div><div class="ts-name">Vijayawada</div><div class="ts-time">09:15 ✓</div></div>
+              <div class="ts"><div class="ts-dot"></div><div class="ts-name">Guntur</div><div class="ts-time">10:00</div></div>
+              <div class="ts"><div class="ts-dot"></div><div class="ts-name" id="ts-last">Hyderabad</div><div class="ts-time">12:30</div></div>
+            </div>
+            <div class="track-status">
+              <span>🕐 ETA: <strong>12:30 PM</strong></span>
+              <span>📍 Near Vijayawada — 3h 15m to destination</span>
+              <span style="color:var(--warn)">⚠ Slight delay: ~15 min</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:1.2rem;padding:1rem;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;font-size:.78rem;color:var(--muted)">
+          💡 <strong style="color:var(--text)">Tip:</strong> Try PNR <strong style="color:var(--accent)">AS7H3K9P</strong> or any from your booking history to see live tracking demo.
+        </div>
+      </div>
+      <!-- CANCEL -->
+      <div id="dt-cancel" style="display:none">
+        <div class="sec-title" style="font-size:1.2rem;margin-bottom:1rem">Cancel Ticket</div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.5rem">
+          <div class="fg" style="margin-bottom:.9rem">
+            <div class="ff"><label>PNR Number</label><input id="can-pnr" class="f-input" style="background:var(--surface2)" placeholder="e.g. AS7H3K9P"></div>
+            <div class="ff"><label>Mobile / Email</label><input id="can-ct" class="f-input" style="background:var(--surface2)" placeholder="Registered mobile or email"></div>
+          </div>
+          <button class="btn-primary" style="padding:.72rem 1.4rem;font-size:.85rem" onclick="lookupCancel()">Find My Ticket</button>
+          <div id="can-result" style="margin-top:1rem"></div>
+        </div>
+        <div style="margin-top:1rem;padding:1rem;background:rgba(245,158,11,.04);border:1.5px solid rgba(245,158,11,.15);border-radius:10px;font-size:.78rem;color:var(--muted);line-height:1.9">
+          <strong style="color:var(--warn)">Cancellation Policy:</strong><br>
+          📌 Cancel 24h+ before departure → <strong style="color:var(--success)">90% refund</strong><br>
+          📌 Cancel 6–24h before → <strong style="color:var(--warn)">50% refund</strong><br>
+          📌 Cancel within 6h → <strong style="color:var(--danger)">No refund</strong><br>
+          📌 Refunds credited within 3–5 business days
+        </div>
+      </div>
+      <!-- REVIEWS -->
+      <div id="dt-reviews" style="display:none">
+        <div class="sec-title" style="font-size:1.2rem;margin-bottom:.5rem">My Reviews</div>
+        <div class="sec-sub" style="margin-bottom:1rem">Reviews you've written</div>
+        <div id="my-reviews-list">
+          <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center;color:var(--muted);font-size:.85rem">
+            No reviews yet. <a style="color:var(--accent);cursor:pointer" onclick="openM('review-modal')">Write your first review →</a>
+          </div>
+        </div>
+        <div style="margin-top:1.2rem">
+          <button class="btn-primary" style="padding:.7rem 1.4rem;font-size:.85rem" onclick="openM('review-modal')">✍ Write a Review</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════ STATE ═══════════════
+const ST={from:'',to:'',date:'',pax:1,bus:null,seats:[],fare:0,promoDisc:0,promoCode:'',payMethod:'card',rating:0};
+let allBuses=[];
+const PROMOS={FIRST50:{t:'flat',v:50},STUDENT20:{t:'pct',v:20},WEEKEND10:{t:'pct',v:10},SENIOR30:{t:'pct',v:30},ASREWARD:{t:'flat',v:75},MONSOON15:{t:'pct',v:15}};
+const MOCK_BK=[
+  {pnr:'AS7H3K9P',from:'Nellore',to:'Hyderabad',date:'2026-07-10',bus:'AS TRAVELS EXPRESS',seats:'12,13',fare:900,status:'confirmed'},
+  {pnr:'ASXP2M4Q',from:'Vijayawada',to:'Hyderabad',date:'2026-07-18',bus:'AS VOLVO AC',seats:'5',fare:520,status:'upcoming'},
+  {pnr:'AS9RLZ8A',from:'Tirupati',to:'Chennai',date:'2025-06-15',bus:'AS SUPER DELUXE',seats:'22',fare:450,status:'confirmed'},
+  {pnr:'ASKF1V3N',from:'Kurnool',to:'Hyderabad',date:'2025-05-20',bus:'AS ORDINARY',seats:'8',fare:180,status:'cancelled'},
+];
+
+let CU=JSON.parse(localStorage.getItem('as_cu')||'null');
+
+// ═══════════════ HELPERS ═══════════════
+const G=id=>document.getElementById(id);
+function showSec(id){['home-section','results-section','seat-section','passenger-section','payment-section','confirm-section','dashboard-section'].forEach(s=>G(s).style.display=s===id?'block':'none');window.scrollTo({top:0,behavior:'smooth'})}
+function showHome(){showSec('home-section')}
+function toast(msg,clr='#10b981'){const t=G('toast');t.innerHTML='<span>'+msg+'</span>';t.style.background=clr;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3400)}
+function showToast(m,c){toast(m,c)}
+function fmtDate(d){if(!d)return'';const dt=new Date(d+'T00:00:00');return dt.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+function addT(t,d){const[h,m]=t.split(':').map(Number);const dh=parseInt(d),dm=parseInt((d.split('h ')[1]||'0').replace(/\D/g,''));let nh=(h+dh)%24,nm=m+dm;if(nm>=60){nh=(nh+1)%24;nm-=60;}return`${String(nh).padStart(2,'0')}:${String(nm).padStart(2,'0')}`}
+function setTrip(b){document.querySelectorAll('.trip-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+
+// Default date tomorrow
+const tmr=new Date();tmr.setDate(tmr.getDate()+1);G('jdate').value=tmr.toISOString().split('T')[0];
+G('jdate').min=new Date().toISOString().split('T')[0];
+
+// ═══════════════ AUTH ═══════════════
+function openM(id,mode='login'){G(id).classList.add('open');if(id==='auth-modal')switchAuth(mode)}
+function closeM(id){G(id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+function switchAuth(mode){G('lf').style.display=mode==='login'?'block':'none';G('sf').style.display=mode==='signup'?'block':'none';G('sw-login').classList.toggle('on',mode==='login');G('sw-signup').classList.toggle('on',mode==='signup');G('auth-err').style.display='none'}
+function togglePw(id,btn){const i=G(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='text'?'🙈':'👁'}
+function showAuthErr(msg){const e=G('auth-err');e.textContent=msg;e.style.display='block'}
+function checkStrength(pw){const bar=G('pw-strength');let s=0;if(pw.length>=6)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;const cols=['#ef4444','#f59e0b','#3b82f6','#10b981'];const ws=['25%','50%','75%','100%'];bar.style.width=pw.length?ws[s-1]||'10%':'0';bar.style.background=pw.length?cols[s-1]||'#ef4444':'transparent'}
+
+function doLogin(){
+  const em=G('l-email').value.trim(),pw=G('l-pass').value;
+  if(!em||!pw){showAuthErr('Please fill all fields');return}
+  if(!em.includes('@')){showAuthErr('Enter a valid email');return}
+  const users=JSON.parse(localStorage.getItem('as_users')||'[]');
+  const u=users.find(x=>x.email===em&&x.pw===pw);
+  if(!u){showAuthErr('Invalid email or password. Try creating an account!');return}
+  loginUser(u);
+}
+function doSignup(){
+  const fn=G('s-fn').value.trim(),ln=G('s-ln').value.trim(),em=G('s-em').value.trim(),mob=G('s-mob').value.trim(),pw=G('s-pw').value,cpw=G('s-cpw').value;
+  if(!fn||!ln||!em||!mob||!pw){showAuthErr('Please fill all fields');return}
+  if(!em.includes('@')){showAuthErr('Invalid email');return}
+  if(mob.length<10){showAuthErr('Enter valid 10-digit mobile');return}
+  if(pw.length<6){showAuthErr('Password min 6 characters');return}
+  if(pw!==cpw){showAuthErr('Passwords do not match');return}
+  const users=JSON.parse(localStorage.getItem('as_users')||'[]');
+  if(users.find(x=>x.email===em)){showAuthErr('Email already registered. Sign in!');return}
+  const nu={fn,ln,email:em,mob,pw,av:(fn[0]+(ln[0]||'')).toUpperCase(),pts:150};
+  users.push(nu);localStorage.setItem('as_users',JSON.stringify(users));
+  loginUser(nu);toast('Welcome to AS Travel! 🎉 150 bonus points credited!');
+}
+function socialLogin(p){
+  const u={fn:'Demo',ln:'User',email:'demo@astravel.in',mob:'9876543210',pw:'demo123',av:'DU',pts:250};
+  const users=JSON.parse(localStorage.getItem('as_users')||'[]');
+  if(!users.find(x=>x.email===u.email)){users.push(u);localStorage.setItem('as_users',JSON.stringify(users));}
+  loginUser(u);toast(`Signed in with ${p}! 🚀`);
+}
+function loginUser(u){CU=u;localStorage.setItem('as_cu',JSON.stringify(u));closeM('auth-modal');updateNav();toast(`Welcome back, ${u.fn}! 🚌`)}
+function doLogout(){CU=null;localStorage.removeItem('as_cu');updateNav();showHome();toast('Signed out. Safe travels! 👋','#64748b')}
+function reqLogin(fn){if(!CU){openM('auth-modal','login');return}fn()}
+function updateNav(){
+  if(CU){
+    G('nav-out').style.display='none';G('nav-in').style.display='flex';
+    G('nav-uname').textContent=CU.fn;G('nav-av').textContent=CU.av||CU.fn[0];
+    G('dd-name').textContent=`${CU.fn} ${CU.ln}`;G('dd-email').textContent=CU.email;
+    G('dd-pts').textContent=`🏆 ${CU.pts||0} Loyalty Points`;
+  }else{G('nav-out').style.display='flex';G('nav-in').style.display='none';}
+}
+updateNav();
+function toggleUD(){G('udrop').classList.toggle('open')}
+document.addEventListener('click',e=>{if(!e.target.closest('.user-menu'))G('udrop')?.classList.remove('open')});
+
+// ═══════════════ SEARCH ═══════════════
+function swapC(){const f=G('from-city'),t=G('to-city');[f.value,t.value]=[t.value,f.value]}
+function qs(from,to){G('from-city').value=from;G('to-city').value=to;searchBuses()}
+function searchBuses(){
+  ST.from=G('from-city').value;ST.to=G('to-city').value;ST.date=G('jdate').value;ST.pax=parseInt(G('pax-count').value);
+  if(!ST.from||!ST.to){toast('Please select both cities','#ef4444');return}
+  if(ST.from===ST.to){toast('From and To cannot be same!','#ef4444');return}
+  allBuses=[
+    {id:1,name:'AS TRAVELS EXPRESS',type:'AC Sleeper',icon:'🛌',dep:'06:00',dur:'6h 30m',fare:450,avail:42,amen:['WiFi','Charging','Water','Blanket'],rating:4.8,isAC:true,isSleeper:true,isVolvo:false,stops:2},
+    {id:2,name:'AS SUPER DELUXE',type:'AC Semi-Sleeper',icon:'💺',dep:'08:30',dur:'7h 00m',fare:380,avail:23,amen:['WiFi','Charging','Snacks'],rating:4.6,isAC:true,isSleeper:false,isVolvo:false,stops:3},
+    {id:3,name:'AS VOLVO PLATINUM',type:'Multi-Axle Volvo',icon:'🚌',dep:'10:00',dur:'6h 00m',fare:520,avail:8,amen:['WiFi','Charging','Water','Blanket','Pillow','Snacks'],rating:4.9,isAC:true,isSleeper:false,isVolvo:true,stops:1},
+    {id:4,name:'AS ORDINARY',type:'Non-AC Seater',icon:'🚐',dep:'12:30',dur:'8h 00m',fare:180,avail:36,amen:['Water'],rating:4.1,isAC:false,isSleeper:false,isVolvo:false,stops:5},
+    {id:5,name:'AS ULTRA LUXURY',type:'AC Luxury Coach',icon:'✨',dep:'22:00',dur:'7h 00m',fare:950,avail:15,amen:['WiFi','Charging','Water','Blanket','Pillow','Entertainment','Snacks'],rating:5.0,isAC:true,isSleeper:true,isVolvo:true,stops:0},
+    {id:6,name:'AS SLEEPER EXPRESS',type:'Non-AC Sleeper',icon:'😴',dep:'21:00',dur:'8h 00m',fare:280,avail:0,amen:['Water','Blanket'],rating:4.2,isAC:false,isSleeper:true,isVolvo:false,stops:2},
+  ].map(b=>({...b,arr:addT(b.dep,b.dur),origFare:Math.round(b.fare*1.15)}));
+  window._BD={};allBuses.forEach(b=>window._BD[b.id]=b);
+  renderBuses(allBuses);
+  G('res-title').textContent=`${ST.from.toUpperCase()} → ${ST.to.toUpperCase()}`;
+  G('res-meta').textContent=`${allBuses.filter(b=>b.avail>0).length} of ${allBuses.length} buses available • ${fmtDate(ST.date)}`;
+  showSec('results-section');
+}
+function renderBuses(buses){
+  G('bus-list').innerHTML=buses.map(b=>`
+    <div class="bus-card" onclick="pickBus(${b.id})">
+      <div class="bus-row">
+        <div>
+          <div class="bus-name">${b.icon} ${b.name}</div>
+          <div class="bus-type"><span class="bus-type-badge">${b.type}</span> ${b.stops===0?'Non-Stop':b.stops+' stop(s)'}</div>
+        </div>
+        <div class="t-row">
+          <div><div class="t-big">${b.dep}</div></div>
+          <div class="t-mid"><span class="t-dur">${b.dur}</span><br><span class="t-stops">${b.stops===0?'Non Stop':b.stops+' stops'}</span></div>
+          <div><div class="t-big">${b.arr}</div></div>
+        </div>
+        <div>
+          <span class="seats-tag ${b.avail>20?'st-many':b.avail>5?'st-few':'st-full'}">
+            ${b.avail>0?'🪑 '+b.avail+' left':'🚫 Full'}
+          </span>
+          ${b.avail>0&&b.avail<=8?'<div style="font-size:.62rem;color:var(--warn);margin-top:.2rem">⚡ Filling fast!</div>':''}
+        </div>
+        <div>
+          <div style="text-decoration:line-through;font-size:.7rem;color:var(--muted)">₹${b.origFare}</div>
+          <div class="fare-now">₹${b.fare}</div>
+          <div class="fare-save">Save ₹${b.origFare-b.fare}</div>
+        </div>
+        <button class="btn-book-now" ${b.avail===0?'disabled style="opacity:.4;cursor:not-allowed"':''}>
+          ${b.avail===0?'Sold Out':'Book Now'}
+        </button>
+      </div>
+      <div class="bus-amenities">
+        ${b.amen.map((a,i)=>`<span class="amen${i<3?' hi':''}">${i<3?'✓ ':''} ${a}</span>`).join('')}
+        <div class="bus-rating" style="margin-left:auto">★ ${b.rating}/5</div>
+        ${b.avail>0?`<div class="live-badge"><div class="live-dot"></div>GPS</div>`:''}
+      </div>
+    </div>`).join('');
+}
+function filterB(t,btn){
+  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));btn.classList.add('on');
+  let f=[...allBuses];
+  if(t==='ac')f=f.filter(b=>b.isAC);
+  else if(t==='sleeper')f=f.filter(b=>b.isSleeper);
+  else if(t==='nonac')f=f.filter(b=>!b.isAC);
+  else if(t==='volvo')f=f.filter(b=>b.isVolvo);
+  renderBuses(f);
+}
+function sortBuses(by){
+  let f=[...allBuses];
+  if(by==='price')f.sort((a,b)=>a.fare-b.fare);
+  else if(by==='dep')f.sort((a,b)=>a.dep.localeCompare(b.dep));
+  else if(by==='rating')f.sort((a,b)=>b.rating-a.rating);
+  else if(by==='seats')f.sort((a,b)=>b.avail-a.avail);
+  renderBuses(f);
+}
+
+// ═══════════════ SEATS ═══════════════
+function pickBus(id){
+  const b=window._BD[id];if(!b||b.avail===0)return;
+  ST.bus=b;ST.fare=b.fare;ST.seats=[];ST.promoDisc=0;ST.promoCode='';
+  G('promo-in').value='';G('promo-msg').className='promo-msg';G('promo-msg').textContent='';
+  G('seat-title').textContent=`Select Seats — ${b.name}`;
+  G('seat-sub').textContent=`${ST.from} → ${ST.to} | ${fmtDate(ST.date)} | Departs ${b.dep}`;
+  G('s-route').textContent=`${ST.from} → ${ST.to}`;G('s-date').textContent=fmtDate(ST.date);
+  G('s-bus').textContent=b.name;G('s-time').textContent=`${b.dep} – ${b.arr}`;G('s-fare').textContent=`₹${b.fare}`;
+  buildSeatMap(b);showSec('seat-section');
+}
+function buildSeatMap(b){
+  const total=40;const bkd=new Set();
+  while(bkd.size<total-b.avail)bkd.add(Math.floor(Math.random()*total)+1);
+  const ladies=new Set([3,4,7,8]);const exits=new Set([17,18]);
+  const map=G('seat-map');map.innerHTML='';
+  for(let row=0;row<10;row++){
+    const div=document.createElement('div');div.className='s-row';
+    [1,2,null,3,4].forEach(col=>{
+      if(col===null){div.innerHTML+=`<div class="s-aisle"></div>`;return}
+      const sn=row*4+col;const isB=bkd.has(sn),isL=ladies.has(sn)&&!isB,isE=exits.has(sn)&&!isB;
+      const cls=['seat',isB?'bkd':'',isL?'ladies':'',isE?'exit':''].filter(Boolean).join(' ');
+      const tooltip=isB?'Booked':isL?'Ladies Only':isE?'Exit Row Seat':isB?'':'Available';
+      div.innerHTML+=`<div class="${cls}" onclick="togSeat(this,${sn},${isB})">${sn}<div class="seat-tooltip">${tooltip}</div></div>`;
+    });map.appendChild(div);
+  }
+}
+function togSeat(el,sn,isBkd){
+  if(isBkd)return;
+  if(el.classList.contains('sel')){el.classList.remove('sel');ST.seats=ST.seats.filter(s=>s!==sn);}
+  else{if(ST.seats.length>=ST.pax){toast(`Max ${ST.pax} seat(s) for this booking`,'#f59e0b');return}el.classList.add('sel');ST.seats.push(sn);}
+  updateSeatSummary();
+}
+function updateSeatSummary(){
+  const seats=ST.seats;
+  G('sel-seats-disp').innerHTML=seats.length===0?'No seats selected':seats.sort((a,b)=>a-b).map(s=>`<span class="sc">${s}</span>`).join('');
+  const base=seats.length*ST.fare,disc=ST.promoDisc,total=Math.max(0,base-disc);
+  G('bk-total').textContent=`₹${total}`;
+  if(disc>0){G('disc-row').style.display='flex';G('disc-val').textContent=`−₹${disc}`;}
+  else G('disc-row').style.display='none';
+  G('btn-proceed').disabled=seats.length===0;
+}
+function applyPromo(){
+  const code=G('promo-in').value.trim().toUpperCase();
+  const msg=G('promo-msg');
+  if(!code){msg.className='promo-msg err';msg.textContent='Enter a promo code';return}
+  const p=PROMOS[code];
+  if(!p){msg.className='promo-msg err';msg.textContent='Invalid promo code. Try: FIRST50, STUDENT20';return}
+  const base=ST.seats.length*ST.fare;
+  if(base===0){msg.className='promo-msg err';msg.textContent='Select seats first!';return}
+  ST.promoCode=code;ST.promoDisc=p.t==='flat'?p.v:Math.round(base*p.v/100);
+  msg.className='promo-msg ok';msg.textContent=`✓ "${code}" applied — ₹${ST.promoDisc} off!`;
+  updateSeatSummary();toast(`Promo applied! You save ₹${ST.promoDisc} 🎉`);
+}
+
+// ═══════════════ PASSENGER ═══════════════
+function showPassenger(){
+  if(ST.seats.length===0){toast('Select at least one seat!','#ef4444');return}
+  const base=ST.seats.length*ST.fare,total=Math.max(0,base-ST.promoDisc);
+  G('pax-forms').innerHTML=ST.seats.sort((a,b)=>a-b).map((seat,i)=>`
+    <div class="pax-card">
+      <div class="pax-card-hd"><div class="pax-num">${i+1}</div>Passenger ${i+1} — Seat ${seat}</div>
+      <div class="fg">
+        <div class="ff"><label>Full Name</label><input id="pn-${i}" type="text" placeholder="Full name as on ID"></div>
+        <div class="ff"><label>Age</label><input id="pa-${i}" type="number" placeholder="Age" min="1" max="120"></div>
+        <div class="ff"><label>Gender</label><select id="pg-${i}"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="ff"><label>ID Proof Type</label><select id="pid-${i}"><option>Aadhar Card</option><option>PAN Card</option><option>Driving License</option><option>Passport</option><option>Voter ID</option></select></div>
+      </div>
+    </div>`).join('');
+  G('ps-route').textContent=`${ST.from} → ${ST.to}`;G('ps-date').textContent=fmtDate(ST.date);
+  G('ps-bus').textContent=ST.bus.name;G('ps-seats').textContent=ST.seats.join(', ');
+  G('ps-pax').textContent=ST.seats.length;G('ps-total').textContent=`₹${total}`;
+  // Prefill if logged in
+  if(CU){
+    setTimeout(()=>{if(G('pn-0'))G('pn-0').value=`${CU.fn} ${CU.ln}`;if(G('c-mob'))G('c-mob').value=CU.mob||'';if(G('c-em'))G('c-em').value=CU.email||'';},50);
+  }
+  // Set share modal content
+  G('share-details').innerHTML=`🚌 <strong>AS TRAVEL</strong><br>Route: <strong>${ST.from} → ${ST.to}</strong><br>Date: ${fmtDate(ST.date)}<br>Bus: ${ST.bus.name}<br>Dep: ${ST.bus.dep} | Arr: ${ST.bus.arr}<br>Seats: ${ST.seats.join(', ')}`;
+  showSec('passenger-section');
+}
+
+// ═══════════════ PAYMENT ═══════════════
+function showPayment(){
+  const mob=G('c-mob').value.trim(),em=G('c-em').value.trim();
+  if(!mob||mob.length<10){toast('Enter valid 10-digit mobile','#ef4444');return}
+  if(!em||!em.includes('@')){toast('Enter valid email','#ef4444');return}
+  const base=ST.seats.length*ST.fare,disc=ST.promoDisc,gst=Math.round((base-disc)*.05),total=base-disc+gst+25;
+  G('f-base').textContent=`₹${base}`;G('f-gst').textContent=`₹${gst}`;G('f-total').textContent=`₹${total}`;G('pay-btn-amt').textContent=total;
+  if(disc>0){G('f-disc-row').style.display='flex';G('f-disc-val').textContent=`−₹${disc}`;}
+  showSec('payment-section');
+}
+function selPay(m){
+  ST.payMethod=m;
+  ['card','upi','nb','wallet','emi','cod'].forEach(x=>{G(`pm-${x}`)?.classList.toggle('on',x===m);const f=G(`pf-${x}`);if(f)f.style.display=x===m?'block':'none';});
+}
+function fmtCard(inp){let v=inp.value.replace(/\D/g,'').substring(0,16);inp.value=v.replace(/(.{4})/g,'$1 ').trim()}
+
+// ═══════════════ CONFIRM ═══════════════
+function confirmBooking(){
+  const pnr='AS'+Math.random().toString(36).substr(2,8).toUpperCase();
+  const base=ST.seats.length*ST.fare,disc=ST.promoDisc,gst=Math.round((base-disc)*.05),total=base-disc+gst+25;
+  const paxN=ST.seats.map((_,i)=>G(`pn-${i}`)?.value||`Passenger ${i+1}`);
+  const payL={card:'Credit/Debit Card',upi:'UPI',nb:'Net Banking',wallet:'Wallet',emi:'EMI',cod:'Cash at Counter'};
+  const boards=['Main Bus Stand','City Junction Bus Depot','Central Terminal','APSRTC Bus Station'];
+  G('t-pnr').textContent='PNR: '+pnr;G('t-from').textContent=ST.from;G('t-to').textContent=ST.to;
+  G('t-date').textContent=fmtDate(ST.date);G('t-dep').textContent=ST.bus.dep;
+  G('t-bus').textContent=`${ST.bus.name} (${ST.bus.type})`;
+  G('t-seats').textContent=ST.seats.sort((a,b)=>a-b).join(', ');G('t-pax').textContent=paxN.join(', ');
+  G('t-board').textContent=boards[Math.floor(Math.random()*boards.length)]+', '+ST.from;
+  G('t-pay').textContent=payL[ST.payMethod]||ST.payMethod;G('t-amt').textContent=`₹${total}`;
+  G('t-bcode').textContent=`||||||  ${pnr}  ||||||  AS TRAVEL  ||||||`;
+  // Update share modal
+  G('share-details').innerHTML=`🎫 <strong>Booking Confirmed!</strong><br>PNR: <strong>${pnr}</strong><br>Route: <strong>${ST.from} → ${ST.to}</strong><br>Date: ${fmtDate(ST.date)}<br>Bus: ${ST.bus.name}<br>Seats: ${ST.seats.join(', ')}<br>Amount Paid: ₹${total}`;
+  // Set review modal
+  G('rv-route-lbl').textContent=`${ST.from} → ${ST.to} | ${ST.bus.name}`;
+  // Save booking
+  if(CU){
+    const bks=JSON.parse(localStorage.getItem('as_bk_'+CU.email)||'[]');
+    bks.unshift({pnr,from:ST.from,to:ST.to,date:ST.date,bus:ST.bus.name,seats:ST.seats.join(','),fare:total,status:'upcoming'});
+    localStorage.setItem('as_bk_'+CU.email,JSON.stringify(bks));
+    // Add loyalty points
+    CU.pts=(CU.pts||0)+50;localStorage.setItem('as_cu',JSON.stringify(CU));updateNav();
+  }
+  showSec('confirm-section');toast('Booking confirmed! 🎉 +50 loyalty points!');
+}
+
+// ═══════════════ DASHBOARD ═══════════════
+function showDash(){
+  if(!CU){openM('auth-modal','login');return}
+  G('da-av').textContent=CU.av||CU.fn[0];G('da-name').textContent=`${CU.fn} ${CU.ln}`;
+  G('da-email').textContent=CU.email;G('da-pts').textContent=CU.pts||0;
+  const stored=JSON.parse(localStorage.getItem('as_bk_'+CU.email)||'[]');
+  const all=[...stored,...MOCK_BK];
+  G('dk-total').textContent=all.length;G('dk-upcoming').textContent=all.filter(b=>b.status==='upcoming').length;
+  G('bk-count').textContent=all.length;
+  G('bk-hist-list').innerHTML=all.slice(0,8).map(b=>`
+    <div class="bk-hist-card">
+      <div>
+        <div class="bh-route">${b.from} → ${b.to}</div>
+        <div class="bh-meta">${fmtDate(b.date)} | Seats: ${b.seats} | ${b.bus}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+        <span class="bh-status s-${b.status}">${b.status.toUpperCase()}</span>
+        <span class="bh-fare">₹${b.fare}</span>
+        <span style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted)">${b.pnr}</span>
+        ${b.status==='upcoming'?`<button class="btn-outline" style="padding:.2rem .6rem;font-size:.65rem" onclick="reqLogin(()=>showDashTab('tracking'))">📍 Track</button>`:''}
+      </div>
+    </div>`).join('');
+  // Profile prefill
+  G('pr-fn').value=CU.fn||'';G('pr-ln').value=CU.ln||'';G('pr-em').value=CU.email||'';G('pr-mob').value=CU.mob||'';
+  showSec('dashboard-section');showDashTab('bookings');
+}
+function showDashboard(){showDash()}
+
+function showDashTab(tab,el){
+  ['bookings','profile','wallet','tracking','cancel','reviews'].forEach(t=>{const d=G('dt-'+t);if(d)d.style.display=t===tab?'block':'none';});
+  document.querySelectorAll('.dm-item').forEach(m=>m.classList.remove('dmon'));
+  if(el)el.classList.add('dmon');
+  else{const tabs={bookings:0,profile:1,wallet:2,tracking:3,cancel:4,reviews:5};const items=document.querySelectorAll('.dm-item');if(items[tabs[tab]])items[tabs[tab]].classList.add('dmon');}
+  // If not on dashboard section, go there
+  if(G('dashboard-section').style.display!=='block'){showSec('dashboard-section');}
+  if(!CU){openM('auth-modal','login');return}
+}
+function saveProfile(){
+  if(!CU)return;
+  CU.fn=G('pr-fn').value.trim()||CU.fn;CU.ln=G('pr-ln').value.trim()||CU.ln;CU.mob=G('pr-mob').value.trim()||CU.mob;
+  CU.av=(CU.fn[0]+(CU.ln[0]||'')).toUpperCase();
+  localStorage.setItem('as_cu',JSON.stringify(CU));
+  const users=JSON.parse(localStorage.getItem('as_users')||'[]');
+  const idx=users.findIndex(u=>u.email===CU.email);
+  if(idx>-1){users[idx]={...users[idx],...CU};localStorage.setItem('as_users',JSON.stringify(users));}
+  updateNav();toast('Profile saved! ✓');
+}
+function trackBus(){
+  const pnr=G('track-pnr').value.trim().toUpperCase();
+  if(!pnr){toast('Enter a PNR number','#ef4444');return}
+  const demoRoutes={AS7H3K9P:{from:'Nellore',to:'Hyderabad',progress:45},ASXP2M4Q:{from:'Vijayawada',to:'Hyderabad',progress:15}};
+  const r=demoRoutes[pnr]||{from:'Nellore',to:'Hyderabad',progress:Math.floor(Math.random()*80)+10};
+  G('trk-title').textContent=`${r.from} → ${r.to}`;
+  G('trk-from').textContent=r.from;G('trk-to').textContent=r.to;
+  G('trk-progress').style.width=r.progress+'%';G('trk-bus-icon').style.left=r.progress+'%';
+  G('track-result').style.display='block';
+  toast('Bus location found! 📍');
+}
+function lookupCancel(){
+  const pnr=G('can-pnr').value.trim().toUpperCase();
+  if(!pnr){toast('Enter PNR number','#ef4444');return}
+  const found=MOCK_BK.find(b=>b.pnr===pnr)||(CU?JSON.parse(localStorage.getItem('as_bk_'+CU.email)||'[]').find(b=>b.pnr===pnr):null);
+  const res=G('can-result');
+  if(found){
+    res.innerHTML=`<div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:1.2rem">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.3rem">${found.from} → ${found.to}</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">${fmtDate(found.date)} | Seats: ${found.seats} | ₹${found.fare}</div>
+      <div style="display:flex;gap:.7rem">
+        <button class="btn-primary" style="padding:.6rem 1.1rem;font-size:.8rem" onclick="toast('Cancellation submitted! Refund in 3–5 days 💸','#3b82f6');G('can-result').innerHTML='';G('can-pnr').value=''">Confirm Cancel & Refund</button>
+        <button class="btn-outline" style="padding:.6rem 1rem;font-size:.8rem" onclick="G('can-result').innerHTML=''">Keep Ticket</button>
+      </div></div>`;
+  }else{
+    res.innerHTML=`<div style="color:var(--danger);font-size:.83rem;margin-top:.5rem">❌ No ticket found for PNR: ${pnr}. Try: AS7H3K9P</div>`;
+  }
+}
+
+// ═══════════════ REVIEWS ═══════════════
+function setRating(v){
+  ST.rating=v;
+  document.querySelectorAll('.star-btn').forEach((s,i)=>{s.style.color=i<v?'var(--gold)':'var(--border)'});
+}
+function submitReview(){
+  if(!CU){closeM('review-modal');openM('auth-modal','login');return}
+  if(!ST.rating){toast('Please select a star rating','#f59e0b');return}
+  const txt=G('rv-text').value.trim();
+  const review={name:`${CU.fn} ${CU.ln}`,av:CU.av,stars:ST.rating,text:txt||'Great experience!',route:`${ST.from||'N/A'} → ${ST.to||'N/A'}`,date:'Just now'};
+  const reviews=JSON.parse(localStorage.getItem('as_reviews')||'[]');
+  reviews.unshift(review);localStorage.setItem('as_reviews',JSON.stringify(reviews));
+  // Add to UI
+  const rc=G('reviews-container');const card=document.createElement('div');card.className='review-card';
+  card.innerHTML=`<div class="rv-hd"><div class="rv-av" style="background:linear-gradient(135deg,var(--accent),var(--accent3))">${review.av}</div><div><div class="rv-name">${review.name}</div><div class="rv-date">${review.date}</div></div><div style="margin-left:auto"><div class="rv-stars">${'★'.repeat(review.stars)}${'☆'.repeat(5-review.stars)}</div></div></div><div class="rv-text">${review.text}</div><span class="rv-route">${review.route}</span>`;
+  rc.insertBefore(card,rc.firstChild);
+  closeM('review-modal');toast('Review posted! Thank you ⭐');
+  ST.rating=0;G('rv-text').value='';document.querySelectorAll('.star-btn').forEach(s=>s.style.color='var(--border)');
+}
+
+// ═══════════════ SHARE ═══════════════
+function copyShareLink(){
+  const text=G('share-details').innerText;
+  navigator.clipboard?.writeText(text).then(()=>toast('Trip details copied! 📋')).catch(()=>toast('Copy manually from the box'));
+}
+function shareVia(ch){
+  const text=encodeURIComponent(G('share-details').innerText);
+  if(ch==='WhatsApp')window.open(`https://wa.me/?text=${text}`,'_blank');
+  else if(ch==='Email')window.open(`mailto:?subject=My%20AS%20Travel%20Trip&body=${text}`);
+  else toast(`Opening ${ch}...`);
+  closeM('share-modal');
+}
+</script>
+</body>
+</html>
